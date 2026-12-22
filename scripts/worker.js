@@ -19,14 +19,12 @@ self.addEventListener("fetch", (e) => {
   )
     return;
   e.respondWith(
-    caches
-      .open(version)
-      .then(
-        async (cache) =>
-          (await cache.match(e.request, {
-            ignoreSearch: true,
-            ignoreVary: true,
-          })) || fetch(e.request),
-      ),
+    caches.open(version).then(
+      async (cache) =>
+        (await cache.match(e.request, {
+          ignoreSearch: true,
+          ignoreVary: true,
+        })) || fetch(e.request),
+    ),
   );
 });

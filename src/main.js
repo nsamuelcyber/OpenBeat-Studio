@@ -1,4 +1,6 @@
 import "./style.css";
+import "./panels.css";
+import { practice, tunePanel } from "./tune-panel";
 import {
   project,
   track,
@@ -306,7 +308,7 @@ function addTrack(type) {
   });
   $("main").scrollTop = $("main").scrollHeight;
 }
-async function importSound(file, at, name = file.name) {
+async function asset(file) {
   const data = await new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(r.result);
@@ -315,6 +317,10 @@ async function importSound(file, at, name = file.name) {
   });
   const id = uid();
   await loadAssets(audio(), { assets: { [id]: data } });
+  return { id, data };
+}
+async function importSound(file, at, name = file.name) {
+  const { id, data } = await asset(file);
   const t = track("audio", true);
   t.name = name.slice(0, 60);
   const c = {
@@ -442,6 +448,7 @@ async function act(id, el) {
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
           btn("demo", "Disc3", "Demo", "Load demo song") +
+          btn("tune", "Waves", "Vocal Tune", "Vocal Tune") +
           btn("help", "Keyboard", "Help", "Shortcuts & about") +
           (installPrompt
             ? btn("install", "Download", "Install", "Install OpenBeat Studio")
@@ -499,6 +506,51 @@ async function act(id, el) {
           '<p>Drag a clip to move it or drag its right edge to trim or repeat. Double-click a clip for options. Changes save in this browser.</p><p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a></p>',
       );
       break;
+    case "practice":
+      await importSound(practice(audio()), 0, "Tuning practice");
+      return act("tune");
+    case "tune": {
+      stop(false);
+      draw();
+      if (t?.type !== "audio" || !c) {
+        modal(
+          "Vocal Tune",
+          "<p>Select a voice clip to correct pitch, layer harmonies or convert a melody to MIDI.</p>" +
+            btn("record", "Mic", "Record microphone", "Record microphone") +
+            btn("import", "Upload", "Import audio", "Import audio") +
+            btn(
+              "practice",
+              "Waves",
+              "Try a synthesized melody",
+              "Try a synthesized melody",
+            ),
+        );
+        break;
+      }
+      tunePanel({
+        ctx: audio(),
+        buffer: bufferFor(t, c),
+        offset: c.offset * stepTime(p),
+        duration: c.length * stepTime(p),
+        title: c.name,
+        volume: p.master,
+        bpm: p.bpm,
+        download,
+        apply: async (blob) => {
+          const { id, data } = await asset(blob);
+          change(() => {
+            p.assets[id] = data;
+            c.asset = id;
+            c.offset = 0;
+            c.length = bufferFor(t, c).duration / stepTime(p);
+            if (!c.name.endsWith(" · Tuned"))
+              c.name = c.name.slice(0, 240) + " · Tuned";
+          });
+          notice("Clip processed · Undo to restore the original");
+        },
+      });
+      break;
+    }
     case "export":
       if (!p.tracks.some((t) => t.clips.length))
         return notice("Add a clip before exporting");
@@ -886,7 +938,11 @@ window.ondrop = (e) => {
   if (!recorder) importFiles([...e.dataTransfer.files]);
 };
 window.onkeydown = (e) => {
-  if (dialog.open || e.target.matches("input:not([type=range]),select")) return;
+  if (
+    document.querySelector("dialog[open]") ||
+    e.target.matches("input:not([type=range]),select")
+  )
+    return;
   const key = e.key.toLowerCase();
   const action =
     e.ctrlKey || e.metaKey

@@ -167,6 +167,7 @@ export function shell(p, u) {
  <div class="actions">${btn("add", "Plus", "Add track", "Add track", "raised")}${btn("import", "Upload", "Import audio", "Import")}</div>
  ${btn("select", "MousePointer2", "Select and drag (V)", "", "tool " + (u.tool === "select" ? "on" : ""))}${btn("cut", "Scissors", "Split tool (B)", "", "tool " + (u.tool === "cut" ? "on" : ""))}
  ${sep}${btn("duplicate", "Copy", "Duplicate clip (Ctrl+D)")}${btn("delete", "Trash2", "Delete clip")}
+ ${btn("tune", "Waves", "Vocal Tune", "<span>Vocal Tune</span>", "vocal")}
  <div class="push"></div>
  ${btn("snap", "Magnet", "Toggle snapping", "", "toggle " + (u.snap ? "on" : ""))}
  <label class="choice"><select id="snap" aria-label="Snap interval">${[
@@ -339,6 +340,7 @@ export function dock(p, u, t, c) {
     );
   else if (audio) {
     tools =
+      btn("tune", "Waves", "Vocal Tune", "Vocal Tune") +
       btn("split", "Scissors", "Split at playhead", "Split") +
       btn("duplicate", "Copy", "Duplicate clip", "Duplicate");
     body = '<div class="audioedit"><canvas></canvas></div>';

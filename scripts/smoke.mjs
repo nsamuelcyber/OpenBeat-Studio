@@ -78,6 +78,30 @@ try {
   await click("undo");
   const song = await download("save");
   assert.equal(JSON.parse(song).tracks.length, 5);
+  async function checkVoice() {
+    await click("tune");
+    await click("practice");
+    await page.waitForSelector("#wet:enabled");
+    assert.ok((await count("#segment option")) >= 5);
+    await page.selectOption("#preset", "Hard tune");
+    await page.selectOption("#scale", "Minor");
+    await page.selectOption("#key", "9");
+    await page.screenshot({ path: "test-results/tuning.png" });
+    const file = page.waitForEvent("download");
+    await page.click("#midi");
+    assert.equal(
+      (await readFile(await (await file).path())).toString("ascii", 0, 4),
+      "MThd",
+    );
+    await page.click("#wet");
+    await page.waitForSelector("#wet:enabled");
+    await page.click("#applyVoice");
+    await page.waitForSelector('.clip[title*="Tuned"]');
+    await click("undo");
+    await click("undo");
+    assert.equal(await count(".lane"), 5);
+  }
+  await checkVoice();
   const wav = await download("export");
   assert.equal(wav.toString("ascii", 0, 4), "RIFF");
   assert(wav.length > 6500000 && wav.subarray(200, 100000).some((v) => v > 0));
@@ -144,6 +168,8 @@ try {
     );
     assert.notEqual(await page.textContent("time"), "00:00.000");
     console.log("Verified standalone file playback");
+    await click("stop");
+    await checkVoice();
   }
   assert.deepEqual(errors, []);
 } finally {

@@ -7,6 +7,7 @@ const licenses = (
     [
       "LICENSE",
       "node_modules/lucide/LICENSE",
+      "node_modules/fflate/LICENSE",
       "node_modules/@fontsource-variable/inter/LICENSE",
     ].map(read),
   )
