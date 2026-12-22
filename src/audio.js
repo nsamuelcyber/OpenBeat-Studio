@@ -1,4 +1,4 @@
-import { audible, end, stepTime, clamp } from "./song.js";
+import { audible, end, stepTime, clamp, envelope } from "./song.js";
 const rate = 44100,
   tau = 2 * Math.PI;
 const { sin, exp, min, tanh } = Math;
@@ -184,7 +184,20 @@ export function schedule(ctx, p, from = 0, click = false, loop = false) {
         src.buffer = bufferFor(t, c, p.bpm);
         src.loop = t.type !== "audio";
         const offset = skip + c.offset * unit;
-        src.connect(graph.rows.get(t.id).input);
+        const at = time + Math.max(0, start - begin);
+        const amp = ctx.createGain(),
+          full = c.length * unit;
+        amp.gain.setValueAtTime(envelope(c, skip / full), at);
+        const fi = c.fadeIn || 0,
+          fo = c.fadeOut || 0;
+        const breaks = fi + fo > 1 ? [fi / (fi + fo), 1] : [fi, 1 - fo, 1];
+        for (const f of new Set(breaks))
+          if (f * full > skip)
+            amp.gain.linearRampToValueAtTime(
+              envelope(c, f),
+              at + full * f - skip,
+            );
+        src.connect(amp).connect(graph.rows.get(t.id).input);
         src.start(
           time + Math.max(0, start - begin),
           src.loop ? offset % src.buffer.duration : offset,
@@ -255,8 +268,8 @@ export function wav(buffer) {
   }
   return new Blob([a], { type: "audio/wav" });
 }
-export async function render(p) {
-  const seconds = end(p) * stepTime(p);
+export async function render(p, steps = end(p)) {
+  const seconds = steps * stepTime(p);
   if (seconds > 1200) throw Error("WAV export supports up to 20 minutes");
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   schedule(ctx, p);

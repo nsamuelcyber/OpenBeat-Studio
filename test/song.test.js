@@ -54,3 +54,14 @@ test("WAV contains interleaved 16-bit stereo with amplitude limits", async () =>
   assert.equal(v.getInt16(46, true), 16384);
   assert.equal(v.getInt16(48, true), -32767);
 });
+import { envelope, crossfade } from "../src/song.js";
+test("overlapping clips crossfade with complementary ramps", () => {
+  const a = { start: 0, length: 8 },
+    b = { start: 6, length: 8 };
+  crossfade({ clips: [a, b] }, b);
+  assert.equal(a.fadeOut, 0.25);
+  assert.equal(b.fadeIn, 0.25);
+  assert.equal(envelope(a, 7 / 8) + envelope(b, 1 / 8), 1);
+  assert.equal(envelope(a, 1), 0);
+  assert.equal(envelope(b, 0), 0);
+});

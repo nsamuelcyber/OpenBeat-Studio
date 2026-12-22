@@ -158,6 +158,7 @@ export function shell(p, u) {
  <section class="transport">
  <div class="tempo"><input type="number" min="40" max="240" aria-label="Tempo" value="${p.bpm}" id="bpm"><span>BPM</span></div>
  ${sep}<strong title="Time signature">4/4</strong>${sep}${btn("metro", "Metro", "Metronome", "", "toggle " + (u.metro ? "on" : ""))}
+ ${btn("input", "Settings2", "Recording settings", "", "input-settings")}
  <div class="central">${btn("loop", "Repeat2", "Loop song (L)", "", "toggle " + (u.loop ? "on" : ""))}${btn("back", "SkipBack", "Return to start (Home)")}${btn("stop", "Square", "Stop and rewind")}${btn("play", u.playing ? "Pause" : "Play", u.playing ? "Pause (Space)" : "Play (Space)", "", "play")}${btn("record", null, u.recording ? "Finish recording" : "Record microphone (R)", "<i></i>", "record " + (u.recording ? "active" : ""))}${sep}<time>00:00<span>.000</span></time></div>
  <div class="push"></div>
  <div class="meters"><i></i><i></i></div>
@@ -263,6 +264,23 @@ export function paint(canvas, p, t, c, audio = false) {
     const y = Math.max(1, h * 0.47 * (a / peak) ** 0.77);
     g.fillRect(i * 3, h / 2 - y, 2.2, y * 2);
   });
+  if (c.fadeIn || c.fadeOut) {
+    g.fillStyle = "#0006";
+    g.strokeStyle = "#fff9";
+    g.lineWidth = 2;
+    for (const [start, x] of [
+      [0, w * c.fadeIn],
+      [w, w * (1 - c.fadeOut)],
+    ]) {
+      if (!Number.isFinite(x) || x === start) continue;
+      g.beginPath();
+      g.moveTo(start, h);
+      g.lineTo(x, 0);
+      g.lineTo(start, 0);
+      g.fill();
+      g.stroke();
+    }
+  }
 }
 const notes = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 export function dock(p, u, t, c) {
@@ -343,7 +361,7 @@ export function dock(p, u, t, c) {
       btn("tune", "Waves", "Vocal Tune", "Vocal Tune") +
       btn("split", "Scissors", "Split at playhead", "Split") +
       btn("duplicate", "Copy", "Duplicate clip", "Duplicate");
-    body = '<div class="audioedit"><canvas></canvas></div>';
+    body = `<div class="audioedit"><div class="wave"><canvas></canvas><button class="fade-handle" data-fade="fadeIn" title="Drag fade in" style="left:${100 * (c.fadeIn || 0)}%"></button><button class="fade-handle" data-fade="fadeOut" title="Drag fade out" style="left:${100 * (1 - (c.fadeOut || 0))}%"></button></div><div class="cliptools">${btn("fades", "SlidersHorizontal", "Clip gain and fades", "Gain & fades")}${btn("tune", "Waves", "Tune audio clip", "Vocal Tune")}</div></div>`;
   } else {
     tools =
       (drum

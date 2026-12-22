@@ -1,5 +1,14 @@
 import "./style.css";
 import "./panels.css";
+import { stems, renderTrack } from "./exports";
+import { clipPanel } from "./edit";
+import {
+  recording,
+  recordingPanel,
+  microphone,
+  countIn,
+  punchIn,
+} from "./recording";
 import { practice, tunePanel } from "./tune-panel";
 import {
   project,
@@ -68,6 +77,54 @@ function saved(msg) {
   status = msg;
   if ($("#status")) $("#status").innerHTML = msg;
 }
+let lastBackup = 0;
+async function backup(song) {
+  try {
+    const instant = Date.now();
+    const tx = (await db).transaction("projects", "readwrite"),
+      s = tx.objectStore("projects");
+    const keys = s.getAllKeys(IDBKeyRange.lowerBound("version/"));
+    keys.onsuccess = () => {
+      for (const k of keys.result.slice(0, -5)) s.delete(k);
+      s.put(song, "version/" + instant + "/" + song.title);
+    };
+    tx.oncomplete = () => (lastBackup = instant);
+    tx.onabort = () => notice("History storage full. Save a project file.");
+  } catch {
+    notice("History unavailable. Save a project file.");
+  }
+}
+async function versions() {
+  try {
+    const r = (await db)
+      .transaction("projects")
+      .objectStore("projects")
+      .getAllKeys(IDBKeyRange.lowerBound("version/"));
+    r.onsuccess = () => {
+      const keys = r.result.reverse();
+      modal(
+        "Recovery history",
+        "<p>Up to six local snapshots. Select one to restore it. Undo returns to your current project.</p>" +
+          btn("backup", "Save", "Save snapshot", "Save snapshot now") +
+          keys
+            .map((key, i) =>
+              btn(
+                "restore-" + i,
+                "RotateCcw",
+                "Restore snapshot",
+                esc(key.split("/").slice(2).join("/").slice(0, 20)) +
+                  " · " +
+                  new Date(+key.split("/")[1]).toLocaleString(),
+              ),
+            )
+            .join(""),
+      );
+      dialog.recovery = keys;
+    };
+  } catch {
+    notice("Browser storage is unavailable");
+  }
+}
 function autosave() {
   clearTimeout(saveTimer);
   saved("Saving…");
@@ -75,7 +132,10 @@ function autosave() {
     try {
       const tx = (await db).transaction("projects", "readwrite");
       tx.objectStore("projects").put(p, "last");
-      tx.oncomplete = () => saved(icon("Check", 14) + " Saved locally");
+      tx.oncomplete = () => {
+        saved(icon("Check", 14) + " Saved locally");
+        if (Date.now() - lastBackup > 60000) backup(p);
+      };
       tx.onabort = () => saved("Save file to keep edits");
     } catch {
       saved("Save file to keep edits");
@@ -168,6 +228,7 @@ function ask(title, value, apply) {
 }
 function replace(next) {
   if (recorder) return;
+  backup(snapshot().p);
   stop();
   remember();
   p = next;
@@ -319,10 +380,10 @@ async function asset(file) {
   await loadAssets(audio(), { assets: { [id]: data } });
   return { id, data };
 }
-async function importSound(file, at, name = file.name) {
+async function importSound(file, at, name = file.name, take) {
   const { id, data } = await asset(file);
-  const t = track("audio", true);
-  t.name = name.slice(0, 60);
+  const t = take?.target || track("audio", true);
+  if (!take?.target) t.name = name.slice(0, 60);
   const c = {
     id: uid(),
     name: t.name,
@@ -331,10 +392,18 @@ async function importSound(file, at, name = file.name) {
     offset: 0,
     length: bufferFor(t, { asset: id }).duration / stepTime(p),
   };
+  if (take) {
+    c.offset = take.delay / stepTime(p);
+    c.length = Math.min(c.length - c.offset, take.limit || Infinity);
+    if (c.length <= 0.001) throw Error("Take too short");
+  }
   change(() => {
     p.assets[id] = data;
-    t.clips.push(c);
-    p.tracks.push(t);
+    if (take?.target) punchIn(t, c);
+    else {
+      t.clips.push(c);
+      p.tracks.push(t);
+    }
     select(t);
     u.tab = "editor";
     u.closed = false;
@@ -349,39 +418,74 @@ async function importFiles(files) {
       notice("Cannot decode " + file.name + ". Try a WAV or MP3.");
     }
 }
-let requesting = false;
+let requesting = false,
+  pendingRecording,
+  punchTimer;
 async function record() {
   if (recorder) {
     stop(false);
     return;
   }
   if (requesting) return;
+  if (recording.replace && current()?.type !== "audio")
+    return notice(
+      "Select an audio track for punch-in or change recording settings.",
+    );
+  const target = recording.replace ? current() : undefined;
+  const limit = recording.punch * 16;
   requesting = true;
+  pendingRecording = new AbortController();
   let stream;
   try {
     audio();
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await microphone(recording.device);
     stop(false);
+    draw();
+    await countIn(ctx, p.bpm, notice, pendingRecording.signal);
+    if (pendingRecording.signal.aborted) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
     const at = snap(pos / stepTime(p));
     pos = at * stepTime(p);
     recorder = new MediaRecorder(stream);
     const chunks = [];
     recorder.ondataavailable = (e) => chunks.push(e.data);
     recorder.onstop = async () => {
+      clearTimeout(punchTimer);
       stream.getTracks().forEach((t) => t.stop());
       const blob = new Blob(chunks, { type: recorder.mimeType });
       recorder = null;
       stop(false);
       draw();
       try {
-        await importSound(blob, at, "Recording " + (p.tracks.length + 1));
+        await importSound(blob, at, "Recording " + (p.tracks.length + 1), {
+          target,
+          limit,
+          delay: recording.latency / 1000,
+        });
       } catch {
         download(blob, ".webm");
         notice("Could not decode recording. Saved the raw take.");
       }
     };
     recorder.start();
-    start();
+    if (target) {
+      graph = schedule(
+        audio(),
+        { ...p, tracks: p.tracks.filter((t) => t !== target) },
+        pos,
+        u.metro,
+        false,
+      );
+    } else start();
+    if (limit)
+      punchTimer = setTimeout(
+        () => {
+          if (recorder?.state === "recording") stop(false);
+        },
+        limit * stepTime(p) * 1000 + recording.latency,
+      );
     draw();
     notice("Recording • Press R or Stop to finish", 3200);
   } catch {
@@ -390,12 +494,14 @@ async function record() {
     notice("Microphone unavailable. Allow microphone access and try again.");
   } finally {
     requesting = false;
+    pendingRecording = null;
   }
 }
 function options(t, c) {
   modal(
     "Clip options",
     btn("renameClip", "PenLine", "Rename clip", "Rename clip") +
+      btn("fades", "SlidersHorizontal", "Gain and fades", "Gain & fades") +
       btn("duplicate", "Copy", "Duplicate", "Duplicate") +
       btn("split", "Scissors", "Split", "Split at playhead") +
       btn("delete", "Trash2", "Delete", "Delete clip"),
@@ -436,6 +542,30 @@ async function act(id, el) {
   const t = current(),
     c = selected();
   dialog.close();
+  if (requesting) {
+    if (["stop", "record", "play"].includes(id)) {
+      pendingRecording.abort();
+      notice("Recording cancelled");
+    }
+    return;
+  }
+  if (id.startsWith("restore-")) {
+    const key = dialog.recovery[+id.slice(8)];
+    const r = (await db)
+      .transaction("projects")
+      .objectStore("projects")
+      .get(key);
+    r.onsuccess = async () => {
+      try {
+        const next = validate(r.result);
+        await loadAssets(audio(), next);
+        replace(next);
+      } catch {
+        notice("Could not restore this version");
+      }
+    };
+    return;
+  }
   if (recorder && !["stop", "record", "play"].includes(id))
     return notice("Finish the recording first");
   if (id.startsWith("add-")) return addTrack(id.slice(4));
@@ -447,6 +577,19 @@ async function act(id, el) {
           btn("new", "FilePlus2", "New", "New project") +
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
+          btn("history", "RotateCcw", "Recovery history", "Recovery history") +
+          btn(
+            "input",
+            "Settings2",
+            "Recording settings",
+            "Recording settings",
+          ) +
+          btn(
+            "stems",
+            "Download",
+            "Export WAV stems",
+            "Export WAV stems (.zip)",
+          ) +
           btn("demo", "Disc3", "Demo", "Load demo song") +
           btn("tune", "Waves", "Vocal Tune", "Vocal Tune") +
           btn("help", "Keyboard", "Help", "Shortcuts & about") +
@@ -505,6 +648,41 @@ async function act(id, el) {
           .join("") +
           '<p>Drag a clip to move it or drag its right edge to trim or repeat. Double-click a clip for options. Changes save in this browser.</p><p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a></p>',
       );
+      break;
+    case "input":
+      stop(false);
+      draw();
+      recordingPanel(audio);
+      break;
+    case "fades":
+      if (c) clipPanel(p, t, c, change);
+      break;
+    case "history":
+      await versions();
+      break;
+    case "backup":
+      await backup(p);
+      await versions();
+      break;
+    case "stem":
+    case "stems":
+      try {
+        stop(false);
+        draw();
+        const song = snapshot().p;
+        if (id === "stem")
+          download(
+            await renderTrack(
+              song,
+              song.tracks.find((r) => r.id === t.id),
+            ),
+            " - " + t.name.replace(/[^a-z0-9 _-]/gi, "_") + ".wav",
+          );
+        else download(await stems(song, notice), " - stems.zip");
+        notice("Track export complete");
+      } catch (e) {
+        notice(e.message);
+      }
       break;
     case "practice":
       await importSound(practice(audio()), 0, "Tuning practice");
@@ -636,6 +814,7 @@ async function act(id, el) {
           : "") +
           btn("renameTrack", "PenLine", "Rename", "Rename track") +
           btn("cloneTrack", "Copy", "Duplicate", "Duplicate track") +
+          btn("stem", "Download", "Export track WAV", "Export track WAV") +
           btn("fx", "SlidersHorizontal", "Effects", "Track effects") +
           btn("delTrack", "Trash2", "Delete", "Delete track"),
       );
@@ -782,11 +961,30 @@ let dragging,
   lastTap = {};
 app.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 || recorder) return;
+  if (e.target.dataset.fade) {
+    const el = e.target,
+      key = el.dataset.fade,
+      c = selected(),
+      rect = el.parentElement.getBoundingClientRect();
+    el.setPointerCapture(e.pointerId);
+    let value;
+    el.onpointermove = (ev) => {
+      const x = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
+      value = key === "fadeIn" ? x : 1 - x;
+      el.style.left = x * 100 + "%";
+      paint($(".wave canvas"), p, current(), { ...c, [key]: value }, true);
+    };
+    el.onlostpointercapture = () => {
+      el.onpointermove = null;
+      if (value != null) change(() => (c[key] = value));
+    };
+    return;
+  }
   const el = e.target.closest(".clip"),
     scale = e.target.closest(".scale");
   if (scale || e.target.matches(".grid"))
     return seek(position(e, scale || e.target));
-  if (e.target.closest(".audioedit")) {
+  if (e.target.matches(".audioedit canvas")) {
     const c = selected();
     seek(c.start + (c.length * e.offsetX) / e.target.clientWidth);
     return;

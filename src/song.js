@@ -160,6 +160,8 @@ export function splitClip(t, c, at) {
     id: uid(),
   };
   c.length = at - c.start;
+  c.fadeOut = 0;
+  right.fadeIn = 0;
   t.clips.push(right);
   return right;
 }
@@ -199,6 +201,9 @@ export function validate(p) {
       if (
         !id(c.id) ||
         !str(c.name) ||
+        !between(c.gainDb ?? 0, -48, 12) ||
+        !between(c.fadeIn ?? 0, 0, 1) ||
+        !between(c.fadeOut ?? 0, 0, 1) ||
         !between(c.start, 0, 65536) ||
         !between(c.length, 0.001, 65536) ||
         !between(c.offset, 0, 65536)
@@ -224,4 +229,25 @@ export function validate(p) {
     }
   }
   return p;
+}
+export function crossfade(t, c) {
+  for (const other of t.clips) {
+    if (other === c) continue;
+    const [a, b] = c.start < other.start ? [c, other] : [other, c];
+    const length = a.start + a.length - b.start;
+    if (length <= 0 || length > Math.min(a.length, b.length)) continue;
+    a.fadeOut = length / a.length;
+    b.fadeIn = length / b.length;
+  }
+}
+export function envelope(c, fraction) {
+  const base = 10 ** ((c.gainDb || 0) / 20);
+  return (
+    base *
+    Math.min(
+      1,
+      c.fadeIn ? fraction / c.fadeIn : 1,
+      c.fadeOut ? (1 - fraction) / c.fadeOut : 1,
+    )
+  );
 }

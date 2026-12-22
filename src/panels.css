@@ -159,3 +159,53 @@
     height: 82px;
   }
 }
+.audioedit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.wave {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+}
+.fade-handle {
+  position: absolute;
+  top: 0;
+  background: #eee;
+  min-width: 12px;
+  height: 14px;
+  border-radius: 3px 3px 7px 7px;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+  padding: 0;
+}
+.fade-handle:hover:not(:disabled) {
+  background: var(--lime);
+}
+.cliptools {
+  display: grid;
+  gap: 6px;
+}
+.cliptools button {
+  background: #303136;
+}
+.cliptools [data-do="tune"] {
+  color: #d2bcff;
+}
+@media (max-width: 935px) {
+  .input-settings {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .cliptools button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .audioedit {
+    gap: 10px;
+  }
+}

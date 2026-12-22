@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { unzipSync } from "fflate";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 import { readFile, mkdir } from "node:fs/promises";
@@ -121,12 +122,53 @@ try {
     buffer: wav,
   });
   await page.waitForSelector(".audioedit");
+  await click("fades");
+  await page.locator("#fadeIn").fill("20");
+  await page.locator("#clipLevel").fill("-6");
+  await page.click("#saveFades");
+  assert.equal(
+    await page.locator("[data-fade=fadeIn]").evaluate((el) => el.style.left),
+    "20%",
+  );
+  await click("project");
+  await click("history");
+  await click("backup");
+  await page.waitForSelector("[data-do=restore-0]");
+  await click("close");
+  await click("project");
+  const archive = unzipSync(await download("stems"));
+  assert.equal(Object.keys(archive).length, 2);
+  assert.ok(
+    Object.values(archive).every(
+      (a) =>
+        Buffer.from(a.slice(0, 4)).toString() === "RIFF" &&
+        a.length === wav.length,
+    ),
+  );
+  await click("input");
+  await page.click("#devices");
+  await page.selectOption("#countIn", "1");
+  await page.selectOption("#punch", "1");
+  await page.click("#saveInput");
+  await click("record");
+  await page.waitForSelector(".record.active");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".lane").length === 3,
+  );
+  await click("input");
+  await page.selectOption("#countIn", "0");
+  await page.selectOption("#destination", "1");
+  await page.click("#saveInput");
+  await click("back");
   await click("record");
   await page.waitForSelector(".record.active");
   await page.waitForTimeout(850);
   await click("record");
-  await page.waitForFunction(
-    () => document.querySelectorAll(".lane").length === 3,
+  await page.waitForSelector(
+    ".lane:last-of-type .clip, .lane:nth-child(4) .clip:nth-child(2)",
+  );
+  console.log(
+    "Verified fades, snapshots, zipped stems, count-in, timed stop and punch-in",
   );
   await page.waitForTimeout(800);
   await page.reload();
