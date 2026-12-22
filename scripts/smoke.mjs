@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import { readFile, mkdir } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const server = await preview({ preview: { host: "127.0.0.1", port: 5193 } });
+let browser;
+try {
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on("pageerror", (e) => {
+    console.error(e);
+    errors.push(e.message);
+  });
+  const count = (s) => page.locator(s).count();
+  const click = (id) =>
+    page
+      .locator('[data-do="' + id + '"]:visible')
+      .last()
+      .click();
+  const download = async (id) => {
+    const waiting = page.waitForEvent("download", { timeout: 30000 });
+    await click(id);
+    const file = await waiting;
+    return readFile(await file.path());
+  };
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.waitForSelector(".clip");
+  assert.equal(await count(".lane"), 5);
+  await page.evaluate(() => document.fonts.ready);
+  await mkdir("test-results", { recursive: true });
+  await page.screenshot({ path: "test-results/studio.png" });
+  await click("play");
+  await page.waitForTimeout(650);
+  assert.notEqual(await page.textContent("time"), "00:00.000");
+  await click("stop");
+  const step = '.step[data-row="0"][data-step="1"]';
+  await page.click(step);
+  assert.equal(await page.getAttribute(step, "aria-pressed"), "true");
+  await click("undo");
+  assert.equal(await page.getAttribute(step, "aria-pressed"), "false");
+  await click("redo");
+  await page.waitForTimeout(750);
+  await page.reload();
+  await page.waitForSelector(".clip");
+  assert.equal(await page.getAttribute(step, "aria-pressed"), "true");
+  await page.locator(".lane").nth(1).locator(".clip").first().click();
+  await page.waitForSelector(".piano");
+  await page.click('[data-row="34"][data-step="2"]');
+  await click("mixer");
+  await page.locator(".mixer [data-do=solo]").first().click();
+  assert.equal(await count(".silent"), 4);
+  await click("undo");
+  await click("fx");
+  await click("reset");
+  await click("cut");
+  const clip = page.locator(".clip").first();
+  await clip.click();
+  assert.equal(await count(".clip"), 17);
+  await click("select");
+  await click("delete");
+  assert.equal(await count(".clip"), 16);
+  await click("undo");
+  await click("undo");
+  const song = await download("save");
+  assert.equal(JSON.parse(song).tracks.length, 5);
+  const wav = await download("export");
+  assert.equal(wav.toString("ascii", 0, 4), "RIFF");
+  assert(wav.length > 6500000 && wav.subarray(200, 100000).some((v) => v > 0));
+  console.log(
+    "Verified sequencer, undo/redo, autosave, piano roll, mixer, splitting and WAV audio",
+  );
+  await click("project");
+  await click("new");
+  await click("go-new");
+  assert.equal(await count(".clip"), 0);
+  await click("add");
+  await click("add-drums");
+  await page.click(step);
+  await page.setInputFiles("#sample", {
+    name: "mix.wav",
+    mimeType: "audio/wav",
+    buffer: wav,
+  });
+  await page.waitForSelector(".audioedit");
+  await click("record");
+  await page.waitForSelector(".record.active");
+  await page.waitForTimeout(850);
+  await click("record");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".lane").length === 3,
+  );
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForSelector(".clip");
+  assert.equal(await count(".lane"), 3);
+  await page.setInputFiles("#open", {
+    name: "song.openbeat",
+    mimeType: "application/json",
+    buffer: song,
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".lane").length === 5,
+  );
+  console.log(
+    "Verified new project, import, simulated microphone capture and project restore",
+  );
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await mobile.goto(server.resolvedUrls.local[0]);
+  await mobile.waitForSelector(".clip");
+  await mobile.screenshot({ path: "test-results/mobile.png" });
+  await mobile.tap("[data-do=play]");
+  await mobile.tap("[data-do=stop]");
+  if (process.argv.includes("--portable")) {
+    await page.goto(pathToFileURL("OpenBeat-Studio.html").href);
+    await page.waitForSelector(".clip");
+    await click("play");
+    await page.waitForTimeout(420);
+    assert.notEqual(await page.textContent("time"), "00:00.000");
+    console.log("Verified standalone file playback");
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await server.close();
+}

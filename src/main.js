@@ -1,0 +1,943 @@
+import "./style.css";
+import {
+  project,
+  track,
+  clip,
+  splitClip,
+  uid,
+  end,
+  stepTime,
+  clamp,
+  instruments,
+  validate,
+} from "./song";
+import { loadAssets, bufferFor, mix, preview, schedule, render } from "./audio";
+import { esc, icon, btn, shell, timeline, paint, dock } from "./view";
+
+const $ = (q) => document.querySelector(q),
+  app = $("#app"),
+  dialog = $("dialog");
+const defaultZoom = () => (innerWidth <= 600 ? 3 : innerWidth <= 850 ? 1.5 : 1);
+const u = {
+  tab: "editor",
+  snap: true,
+  grid: 4,
+  tool: "select",
+  zoom: defaultZoom(),
+  bar: 0,
+  loop: true,
+};
+let p = project(),
+  ctx,
+  graph,
+  pos = 0,
+  undo = [],
+  redo = [],
+  saveTimer,
+  msgTimer,
+  status = "",
+  recorder,
+  installPrompt;
+const current = () => p.tracks.find((t) => t.id === u.t);
+const selected = () => current()?.clips.find((c) => c.id === u.c);
+const audio = () => {
+  ctx ??= new AudioContext();
+  ctx.resume();
+  return ctx;
+};
+const snap = (n) =>
+  Math.max(
+    0,
+    u.snap ? Math.round(n / u.grid) * u.grid : Math.round(n * 100) / 100,
+  );
+const db = new Promise((resolve, reject) => {
+  const r = indexedDB.open("OpenBeat", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("projects");
+  r.onsuccess = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+});
+function notice(msg, duration = 2700) {
+  clearTimeout(msgTimer);
+  $("#notice").textContent = msg;
+  msgTimer = setTimeout(() => ($("#notice").textContent = ""), duration);
+}
+function saved(msg) {
+  status = msg;
+  if ($("#status")) $("#status").innerHTML = msg;
+}
+function autosave() {
+  clearTimeout(saveTimer);
+  saved("Saving…");
+  saveTimer = setTimeout(async () => {
+    try {
+      const tx = (await db).transaction("projects", "readwrite");
+      tx.objectStore("projects").put(p, "last");
+      tx.oncomplete = () => saved(icon("Check", 14) + " Saved locally");
+      tx.onabort = () => saved("Save file to keep edits");
+    } catch {
+      saved("Save file to keep edits");
+    }
+  }, 400);
+}
+function select(t, c = t?.clips[0]) {
+  u.t = t?.id;
+  u.c = c?.id;
+  u.bar = 0;
+}
+function snapshot() {
+  return {
+    p: { ...p, tracks: structuredClone(p.tracks), assets: { ...p.assets } },
+    t: u.t,
+    c: u.c,
+  };
+}
+function remember() {
+  undo.push(snapshot());
+  if (undo.length > 50) undo.shift();
+  redo = [];
+}
+function change(fn, replay = true) {
+  remember();
+  fn();
+  const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.asset)));
+  for (const k of Object.keys(p.assets)) if (!used.has(k)) delete p.assets[k];
+  refresh(replay);
+}
+function refresh(replay = true) {
+  if (graph) {
+    if (replay) start();
+    else mix(graph, p);
+  }
+  draw();
+  autosave();
+}
+function history(from, to) {
+  if (!from.length) return;
+  to.push(snapshot());
+  const item = from.pop();
+  p = item.p;
+  u.t = item.t;
+  u.c = item.c;
+  refresh();
+}
+function download(blob, suffix) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = p.title.replace(/[\\/:*?"<>|]/g, "-") + suffix;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function save() {
+  download(
+    new Blob([JSON.stringify(p)], { type: "application/json" }),
+    ".openbeat",
+  );
+}
+function modal(title, body) {
+  dialog.innerHTML =
+    '<div class="dialoghead"><strong>' +
+    esc(title) +
+    "</strong>" +
+    btn("close", "X", "Close") +
+    "</div>" +
+    body;
+  dialog.showModal();
+}
+function ask(title, value, apply) {
+  modal(
+    title,
+    '<form><input autofocus maxlength="60" required aria-label="' +
+      esc(title) +
+      '" value="' +
+      esc(value) +
+      '"><button class="primary">Done</button></form>',
+  );
+  $("dialog input").select();
+  $("dialog form").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("dialog input").value.trim();
+    if (name) {
+      dialog.close();
+      change(() => apply(name), false);
+    }
+  };
+}
+function replace(next) {
+  if (recorder) return;
+  stop();
+  remember();
+  p = next;
+  select(p.tracks[0]);
+  u.tab = "editor";
+  u.zoom = defaultZoom();
+  u.closed = false;
+  draw();
+  autosave();
+}
+function initialize() {
+  select(p.tracks[0]);
+  draw();
+}
+function draw() {
+  const main = $("main"),
+    x = main?.scrollLeft || 0,
+    y = main?.scrollTop || 0,
+    sy = $(".piano")?.scrollTop;
+  u.undo = undo.length;
+  u.redo = redo.length;
+  u.playing = !!graph;
+  u.recording = !!recorder;
+  app.classList.toggle("closed", !!u.closed);
+  app.innerHTML = shell(p, u);
+  saved(status);
+  const a = $(".arrangement");
+  a.innerHTML = timeline(p, u);
+  const bars = $(".scale").children.length;
+  a.style.width =
+    "calc(var(--side) + (100% - var(--side)) * " + (bars * u.zoom) / 16 + ")";
+  a.style.setProperty("--bar", 100 / bars + "%");
+  $(".scale").insertAdjacentHTML("beforeend", '<i class="marker"></i>');
+  drawDock(sy);
+  $("main").scrollTo(x, y);
+  if (!p.tracks.length)
+    $(".blank .grid").innerHTML =
+      '<div class="empty" style="height:100%">Drop audio files here or use Add track</div>';
+  drawCanvases();
+  tick();
+}
+function drawDock(sy) {
+  const t = current(),
+    c = selected();
+  $("#dock").innerHTML = dock(p, u, t, c);
+  if ($(".piano"))
+    $(".piano").scrollTop = sy ?? (84 - (c.pattern[0]?.[1] ?? 60) - 2) * 24;
+  if ($(".audioedit canvas")) paint($(".audioedit canvas"), p, t, c, true);
+}
+function drawCanvases() {
+  for (const t of p.tracks)
+    for (const c of t.clips) {
+      const canvas = $('[data-clip="' + c.id + '"] canvas');
+      if (canvas) paint(canvas, p, t, c);
+    }
+}
+function stop(rewind = true) {
+  graph?.stop();
+  graph = null;
+  if (rewind) pos = 0;
+  if (recorder?.state === "recording") recorder.stop();
+}
+function start() {
+  graph?.stop();
+  if (pos >= end(p) * stepTime(p)) pos = 0;
+  graph = schedule(audio(), p, pos, u.metro, u.loop && !recorder);
+}
+const meterData = new Float32Array(256);
+function tick() {
+  if (graph) {
+    pos = graph.from + Math.max(0, ctx.currentTime - graph.when);
+    if (graph.loop) pos %= graph.total;
+    else if (pos >= graph.total && !recorder) {
+      stop();
+      draw();
+      return;
+    }
+    graph.meter.getFloatTimeDomainData(meterData);
+    const rms = Math.sqrt(
+      meterData.reduce((sum, v) => sum + v * v, 0) / meterData.length,
+    );
+    $(".meters").style.setProperty(
+      "--level",
+      clamp(100 + 35 * Math.log10(rms + 0.0001), 0, 100) + "%",
+    );
+  }
+  const step = pos / stepTime(p),
+    pct = (100 * step) / ($(".scale").children.length - 1) / 16;
+  $(".needle").style.left = pct + "%";
+  $(".marker").style.left =
+    "calc(var(--side) + (100% - var(--side)) * " + pct / 100 + ")";
+  const pad = (n) => ("0" + Math.floor(n)).slice(-2);
+  $("time").innerHTML =
+    pad(pos / 60) +
+    ":" +
+    pad(pos % 60) +
+    "<span>." +
+    String(Math.floor(pos * 1000) % 1000).padStart(3, "0") +
+    "</span>";
+  const c = selected(),
+    active = graph && c && step >= c.start && step < c.start + c.length;
+  const n = active ? Math.floor(step - c.start + c.offset) : -1;
+  const beat =
+    n < 0 || (current()?.type !== "drums" && Math.floor(n / 16) % 4 !== u.bar)
+      ? -1
+      : n % 16;
+  if ($(".sequence") && $(".sequence").dataset.beat !== String(beat)) {
+    $(".sequence").dataset.beat = beat;
+    document
+      .querySelectorAll(".now")
+      .forEach((el) => el.classList.remove("now"));
+    document
+      .querySelectorAll('[data-step="' + beat + '"]')
+      .forEach((el) => el.classList.add("now"));
+  }
+}
+function frame() {
+  if (graph) tick();
+  requestAnimationFrame(frame);
+}
+function seek(step) {
+  if (recorder) return;
+  pos = clamp(step, 0, end(p)) * stepTime(p);
+  if (graph) start();
+  tick();
+}
+function addTrack(type) {
+  change(() => {
+    const t = track(type, true);
+    const c = clip(type, snap(pos / stepTime(p)));
+    c.pattern = type === "drums" ? [[], [], [], [], []] : [];
+    t.clips.push(c);
+    p.tracks.push(t);
+    select(t);
+    u.tab = "editor";
+    u.closed = false;
+  });
+  $("main").scrollTop = $("main").scrollHeight;
+}
+async function importSound(file, at, name = file.name) {
+  const data = await new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+  const id = uid();
+  await loadAssets(audio(), { assets: { [id]: data } });
+  const t = track("audio", true);
+  t.name = name.slice(0, 60);
+  const c = {
+    id: uid(),
+    name: t.name,
+    asset: id,
+    start: at,
+    offset: 0,
+    length: bufferFor(t, { asset: id }).duration / stepTime(p),
+  };
+  change(() => {
+    p.assets[id] = data;
+    t.clips.push(c);
+    p.tracks.push(t);
+    select(t);
+    u.tab = "editor";
+    u.closed = false;
+  });
+  $("main").scrollTop = $("main").scrollHeight;
+}
+async function importFiles(files) {
+  for (const file of files)
+    try {
+      await importSound(file, snap(pos / stepTime(p)));
+    } catch {
+      notice("Cannot decode " + file.name + ". Try a WAV or MP3.");
+    }
+}
+let requesting = false;
+async function record() {
+  if (recorder) {
+    stop(false);
+    return;
+  }
+  if (requesting) return;
+  requesting = true;
+  let stream;
+  try {
+    audio();
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stop(false);
+    const at = snap(pos / stepTime(p));
+    pos = at * stepTime(p);
+    recorder = new MediaRecorder(stream);
+    const chunks = [];
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      recorder = null;
+      stop(false);
+      draw();
+      try {
+        await importSound(blob, at, "Recording " + (p.tracks.length + 1));
+      } catch {
+        download(blob, ".webm");
+        notice("Could not decode recording. Saved the raw take.");
+      }
+    };
+    recorder.start();
+    start();
+    draw();
+    notice("Recording • Press R or Stop to finish", 3200);
+  } catch {
+    stream?.getTracks().forEach((t) => t.stop());
+    recorder = null;
+    notice("Microphone unavailable. Allow microphone access and try again.");
+  } finally {
+    requesting = false;
+  }
+}
+function options(t, c) {
+  modal(
+    "Clip options",
+    btn("renameClip", "PenLine", "Rename clip", "Rename clip") +
+      btn("duplicate", "Copy", "Duplicate", "Duplicate") +
+      btn("split", "Scissors", "Split", "Split at playhead") +
+      btn("delete", "Trash2", "Delete", "Delete clip"),
+  );
+}
+function stepEdit(n, i) {
+  const t = current(),
+    c = selected(),
+    drum = t.type === "drums";
+  let added = false;
+  change(() => {
+    if (drum) {
+      const row = c.pattern[n],
+        k = row.indexOf(i);
+      if (k === -1) {
+        row.push(i);
+        added = true;
+      } else row.splice(k, 1);
+    } else {
+      const at = i + 16 * u.bar,
+        k = c.pattern.findIndex(
+          ([s, m, l]) => n === m && s <= at && at < s + l,
+        );
+      if (k === -1) {
+        c.pattern.push([at, n, 1]);
+        added = true;
+      } else c.pattern.splice(k, 1);
+    }
+  });
+  if (!graph && added) preview(audio(), t, n);
+}
+let master = 0.8;
+async function act(id, el) {
+  const t = current(),
+    c = selected();
+  dialog.close();
+  if (recorder && !["stop", "record", "play"].includes(id))
+    return notice("Finish the recording first");
+  if (id.startsWith("add-")) return addTrack(id.slice(4));
+  switch (id) {
+    case "project":
+      modal(
+        p.title,
+        btn("rename", "PenLine", "Rename", "Rename project") +
+          btn("new", "FilePlus2", "New", "New project") +
+          btn("open", "FolderOpen", "Open", "Open project file") +
+          btn("save", "Save", "Save", "Save project file") +
+          btn("demo", "Disc3", "Demo", "Load demo song") +
+          btn("help", "Keyboard", "Help", "Shortcuts & about") +
+          (installPrompt
+            ? btn("install", "Download", "Install", "Install OpenBeat Studio")
+            : ""),
+      );
+      break;
+    case "install":
+      await installPrompt.prompt();
+      installPrompt = null;
+      break;
+    case "new":
+    case "demo":
+    case "open":
+      modal(
+        "Switch projects?",
+        "<p>The current autosave will be replaced. Save a project file first to keep a permanent copy.</p>" +
+          btn("save", "Save", "Save", "Save current project") +
+          btn("go-" + id, "FolderOpen", "Continue", "Continue", "primary"),
+      );
+      break;
+    case "go-new":
+      replace(project(false));
+      break;
+    case "go-demo":
+      replace(project());
+      break;
+    case "go-open":
+      $("#open").click();
+      break;
+    case "rename":
+      ask("Rename project", p.title, (v) => (p.title = v));
+      break;
+    case "renameTrack":
+      ask("Rename track", t.name, (v) => (t.name = v));
+      break;
+    case "renameClip":
+      ask("Rename clip", c.name, (v) => (c.name = v));
+      break;
+    case "help":
+      modal(
+        "OpenBeat Studio",
+        [
+          ["Play / pause", "Space"],
+          ["Record / finish", "R"],
+          ["Loop", "L"],
+          ["Return to start", "Home"],
+          ["Select / split tool", "V / B"],
+          ["Duplicate clip", "Ctrl + D"],
+          ["Delete clip", "Delete"],
+          ["Undo / redo", "Ctrl + Z / Shift + Z"],
+          ["Save project file", "Ctrl + S"],
+        ]
+          .map(([l, r]) => "<p>" + l + "<kbd>" + r + "</kbd></p>")
+          .join("") +
+          '<p>Drag a clip to move it or drag its right edge to trim or repeat. Double-click a clip for options. Changes save in this browser.</p><p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a></p>',
+      );
+      break;
+    case "export":
+      if (!p.tracks.some((t) => t.clips.length))
+        return notice("Add a clip before exporting");
+      stop(false);
+      draw();
+      notice("Rendering stereo WAV…", 120000);
+      try {
+        const blob = await render(snapshot().p);
+        download(blob, ".wav");
+        notice("WAV mix exported");
+      } catch (e) {
+        notice(e.message);
+      }
+      break;
+    case "save":
+      save();
+      break;
+    case "undo":
+      history(undo, redo);
+      break;
+    case "redo":
+      history(redo, undo);
+      break;
+    case "record":
+      await record();
+      break;
+    case "play":
+      if (graph) stop(false);
+      else start();
+      draw();
+      break;
+    case "stop":
+      stop();
+      draw();
+      break;
+    case "back":
+      seek(0);
+      $("main").scrollLeft = 0;
+      break;
+    case "metro":
+    case "loop":
+      u[id] = !u[id];
+      if (graph) start();
+      draw();
+      break;
+    case "sound":
+      change(() => {
+        if (p.master) {
+          master = p.master;
+          p.master = 0;
+        } else p.master = master;
+      }, false);
+      break;
+    case "import":
+      $("#sample").click();
+      break;
+    case "add":
+      modal(
+        "Add track",
+        Object.entries(instruments)
+          .map(([k, [label, color, ic]]) =>
+            btn(
+              k === "audio" ? "import" : "add-" + k,
+              null,
+              label,
+              '<span class="badge" style="--color:' +
+                color +
+                '">' +
+                icon(ic, 19) +
+                "</span>" +
+                (k === "audio" ? "Import audio" : label),
+            ),
+          )
+          .join("") +
+          btn("record", "Mic", "Record microphone", "Record microphone"),
+      );
+      break;
+    case "trackMenu":
+      modal(
+        t.name,
+        (t.type !== "audio"
+          ? btn("newClip", "Plus", "New clip", "Add blank clip at playhead")
+          : "") +
+          btn("renameTrack", "PenLine", "Rename", "Rename track") +
+          btn("cloneTrack", "Copy", "Duplicate", "Duplicate track") +
+          btn("fx", "SlidersHorizontal", "Effects", "Track effects") +
+          btn("delTrack", "Trash2", "Delete", "Delete track"),
+      );
+      break;
+    case "newClip":
+      change(() => {
+        let n = clip(t.type, snap(pos / stepTime(p)));
+        n.pattern = t.type === "drums" ? [[], [], [], [], []] : [];
+        t.clips.push(n);
+        select(t, n);
+        u.tab = "editor";
+      });
+      break;
+    case "cloneTrack":
+      change(() => {
+        const a = structuredClone(t);
+        a.id = uid();
+        a.clips.forEach((c) => (c.id = uid()));
+        p.tracks.push(a);
+        select(a);
+      });
+      break;
+    case "delTrack":
+      change(() => {
+        p.tracks.splice(p.tracks.indexOf(t), 1);
+        select(p.tracks[0]);
+      });
+      break;
+    case "snap":
+      u.snap = !u.snap;
+      draw();
+      break;
+    case "select":
+    case "cut":
+      u.tool = id;
+      draw();
+      break;
+    case "in":
+    case "out":
+    case "fit":
+      u.zoom = clamp(
+        id === "fit" ? 256 / end(p) : u.zoom + (id === "in" ? 0.25 : -0.25),
+        0.5,
+        3,
+      );
+      draw();
+      if (id === "fit") $("main").scrollLeft = 0;
+      break;
+    case "delete":
+      if (c)
+        change(() => {
+          t.clips.splice(t.clips.indexOf(c), 1);
+          select(t);
+        });
+      break;
+    case "split":
+      if (c) split(t, c, snap(pos / stepTime(p)));
+      break;
+    case "duplicate":
+      if (c)
+        change(() => {
+          const copy = structuredClone(c);
+          copy.id = uid();
+          copy.start = c.start + c.length;
+          while (
+            t.clips.some(
+              (k) =>
+                k.start < copy.start + copy.length &&
+                k.start + k.length > copy.start,
+            )
+          )
+            copy.start = Math.max(...t.clips.map((k) => k.start + k.length));
+          t.clips.push(copy);
+          select(t, copy);
+        });
+      break;
+    case "mute":
+    case "solo":
+      change(() => (t[id] = !t[id]), false);
+      break;
+    case "editor":
+    case "mixer":
+    case "fx":
+      u.tab = id;
+      u.closed = false;
+      draw();
+      break;
+    case "collapse":
+      u.closed = !u.closed;
+      draw();
+      break;
+    case "reset":
+      change(() => Object.assign(t, { filter: 20000, echo: 0, drive: 0 }));
+      break;
+    case "bar":
+      u.bar = +el.dataset.bar;
+      draw();
+      break;
+    case "random":
+      change(() => {
+        c.pattern = c.pattern.map((_, k) =>
+          Array.from({ length: 16 }, (_, i) => i).filter(
+            (i) => Math.random() < [0.28, 0.14, 0.55, 0.1, 0.12][k],
+          ),
+        );
+        c.pattern[0].push(...(c.pattern[0].includes(0) ? [] : [0]));
+      });
+      break;
+    case "clear":
+      change(
+        () => (c.pattern = t.type === "drums" ? [[], [], [], [], []] : []),
+      );
+      break;
+  }
+}
+function split(t, c, at) {
+  if (at <= c.start || at >= c.start + c.length)
+    return notice("Choose a point inside the clip");
+  change(() => select(t, splitClip(t, c, at)));
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("button"),
+    lane = e.target.closest("[data-track]");
+  if (lane && lane.dataset.track !== u.t)
+    select(p.tracks.find((t) => t.id === lane.dataset.track));
+  if (el?.dataset.do) return act(el.dataset.do, el);
+  if (el?.dataset.step != null)
+    return stepEdit(+el.dataset.row, +el.dataset.step);
+  if (el?.dataset.preview != null)
+    return preview(audio(), current(), +el.dataset.preview);
+  if (e.target.closest(".lane .labels") && !e.target.matches("input")) draw();
+  if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
+    dialog.close();
+});
+function position(e, grid) {
+  const rect = grid.getBoundingClientRect();
+  return (
+    ((e.clientX - rect.left) / rect.width) *
+    ($(".scale").children.length - 1) *
+    16
+  );
+}
+let dragging,
+  lastTap = {};
+app.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || recorder) return;
+  const el = e.target.closest(".clip"),
+    scale = e.target.closest(".scale");
+  if (scale || e.target.matches(".grid"))
+    return seek(position(e, scale || e.target));
+  if (e.target.closest(".audioedit")) {
+    const c = selected();
+    seek(c.start + (c.length * e.offsetX) / e.target.clientWidth);
+    return;
+  }
+  if (!el) return;
+  const grid = el.parentElement,
+    t = p.tracks.find((t) => t.id === el.closest(".lane").dataset.track),
+    c = t.clips.find((c) => c.id === el.dataset.clip);
+  select(t, c);
+  const at = position(e, grid);
+  if (u.tool === "cut") return split(t, c, snap(at));
+  if (lastTap.id === c.id && performance.now() - lastTap.when < 350) {
+    lastTap = {};
+    return options(t, c);
+  }
+  lastTap = { id: c.id, when: performance.now() };
+  el.setPointerCapture(e.pointerId);
+  dragging = {
+    at,
+    el,
+    grid,
+    t,
+    c,
+    trim: e.target.matches(".trim"),
+    x: e.clientX,
+  };
+});
+app.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const d = dragging,
+    { el, grid, t, c, at, trim } = d;
+  if (Math.abs(e.clientX - d.x) < 3 && !d.moved) return;
+  d.moved = true;
+  const delta = position(e, grid) - at;
+  const unit = 100 / (16 * ($(".scale").children.length - 1));
+  if (trim) {
+    d.length = Math.max(1, snap(c.length + delta));
+    if (t.type === "audio")
+      d.length = Math.min(
+        d.length,
+        bufferFor(t, c).duration / stepTime(p) - c.offset,
+      );
+    el.style.width = "calc(" + d.length * unit + "% - 3px)";
+  } else {
+    d.start = snap(c.start + delta);
+    el.style.left = d.start * unit + "%";
+  }
+});
+function endDrag() {
+  if (!dragging) return;
+  const { c, length, start, moved } = dragging;
+  dragging = null;
+  u.tab = "editor";
+  u.closed = false;
+  if (moved) {
+    lastTap = {};
+    change(() => {
+      if (length) c.length = length;
+      if (start != null) c.start = start;
+    });
+  } else draw();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+app.addEventListener("contextmenu", (e) => {
+  const el = e.target.closest(".clip");
+  if (!el) return;
+  e.preventDefault();
+  const t = p.tracks.find((t) => t.id === el.closest(".lane").dataset.track);
+  select(
+    t,
+    t.clips.find((c) => c.id === el.dataset.clip),
+  );
+  draw();
+  options(t, selected());
+});
+let adjusting;
+app.addEventListener("input", (e) => {
+  const el = e.target,
+    k = el.dataset.key,
+    v = +el.value;
+  if (!k) return;
+  el.style.setProperty(
+    "--fill",
+    (100 * (v - el.min)) / (el.max - el.min) + "%",
+  );
+  if (k === "zoom") return;
+  if (!adjusting) {
+    remember();
+    adjusting = true;
+  }
+  const t =
+    p.tracks.find((t) => t.id === el.closest("[data-track]")?.dataset.track) ||
+    current();
+  const target = k === "master" ? p : t;
+  target[k] = v;
+  if (graph) mix(graph, p);
+  if (el.previousElementSibling?.tagName === "OUTPUT")
+    el.previousElementSibling.value =
+      k === "filter" ? v + " Hz" : Math.round(v * 100) + "%";
+});
+app.addEventListener("change", (e) => {
+  const el = e.target,
+    k = el.dataset.key;
+  if (k === "zoom") {
+    u.zoom = +el.value;
+    draw();
+  } else if (k) {
+    adjusting = false;
+    refresh(k === "drive");
+  }
+  if (el.id === "kit") change(() => (current().kit = +el.value));
+  if (el.id === "snap") {
+    u.grid = +el.value;
+    u.snap = true;
+    draw();
+  }
+  if (el.id === "bpm")
+    change(() => {
+      const bpm = clamp(Math.round(+el.value || p.bpm), 40, 240);
+      for (const t of p.tracks)
+        if (t.type === "audio")
+          for (const c of t.clips) {
+            c.offset *= bpm / p.bpm;
+            c.length *= bpm / p.bpm;
+          }
+      pos *= p.bpm / bpm;
+      p.bpm = bpm;
+    });
+});
+$("#sample").onchange = async (e) => {
+  await importFiles([...e.target.files]);
+  e.target.value = "";
+};
+$("#open").onchange = async (e) => {
+  try {
+    const next = validate(JSON.parse(await e.target.files[0].text()));
+    await loadAssets(audio(), next);
+    replace(next);
+  } catch {
+    notice("This project file could not be opened.");
+  }
+  e.target.value = "";
+};
+window.ondragover = (e) => e.preventDefault();
+window.ondrop = (e) => {
+  e.preventDefault();
+  if (!recorder) importFiles([...e.dataTransfer.files]);
+};
+window.onkeydown = (e) => {
+  if (dialog.open || e.target.matches("input:not([type=range]),select")) return;
+  const key = e.key.toLowerCase();
+  const action =
+    e.ctrlKey || e.metaKey
+      ? {
+          d: "duplicate",
+          z: e.shiftKey ? "redo" : "undo",
+          y: "redo",
+          s: "save",
+        }[key]
+      : {
+          " ": "play",
+          home: "back",
+          r: "record",
+          l: "loop",
+          delete: "delete",
+          backspace: "delete",
+          v: "select",
+          b: "cut",
+        }[key];
+  if (action) {
+    e.preventDefault();
+    if (!e.repeat) act(action);
+  }
+};
+window.onresize = () => {
+  if (!dragging) draw();
+};
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+if (
+  import.meta.env.PROD &&
+  location.protocol !== "file:" &&
+  "serviceWorker" in navigator
+)
+  navigator.serviceWorker.register("./sw.js");
+async function boot() {
+  try {
+    const store = await db;
+    const last = await new Promise((resolve, reject) => {
+      const r = store
+        .transaction("projects")
+        .objectStore("projects")
+        .get("last");
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = reject;
+    });
+    if (last) {
+      validate(last);
+      if (Object.keys(last.assets).length)
+        await loadAssets((ctx ??= new AudioContext()), last);
+      p = last;
+      status = icon("Check", 14) + " Saved locally";
+    }
+  } catch {
+    status = "Use Save for backups";
+  }
+  initialize();
+  frame();
+}
+boot();

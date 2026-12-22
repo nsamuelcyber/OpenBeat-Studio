@@ -8,7 +8,9 @@ dist/
 *.ogg
 *.flac
 *.m4a
-*.wnest
+*.openbeat
+OpenBeat-Studio.html
+test-results/
 .local/
 .DS_Store
 Thumbs.db
