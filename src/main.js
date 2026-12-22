@@ -25,6 +25,7 @@ const u = {
   tool: "select",
   zoom: defaultZoom(),
   bar: 0,
+  duration: 1,
   loop: true,
 };
 let p = project(),
@@ -80,6 +81,7 @@ function autosave() {
   }, 400);
 }
 function select(t, c = t?.clips[0]) {
+  if (u.t !== t?.id) u.resetScroll = true;
   u.t = t?.id;
   u.c = c?.id;
   u.bar = 0;
@@ -197,7 +199,8 @@ function draw() {
     "calc(var(--side) + (100% - var(--side)) * " + (bars * u.zoom) / 16 + ")";
   a.style.setProperty("--bar", 100 / bars + "%");
   $(".scale").insertAdjacentHTML("beforeend", '<i class="marker"></i>');
-  drawDock(sy);
+  drawDock(u.resetScroll ? undefined : sy);
+  u.resetScroll = false;
   $("main").scrollTo(x, y);
   if (!p.tracks.length)
     $(".blank .grid").innerHTML =
@@ -210,7 +213,7 @@ function drawDock(sy) {
     c = selected();
   $("#dock").innerHTML = dock(p, u, t, c);
   if ($(".piano"))
-    $(".piano").scrollTop = sy ?? (84 - (c.pattern[0]?.[1] ?? 60) - 2) * 24;
+    $(".piano").scrollTop = sy ?? (96 - (c.pattern[0]?.[1] ?? 60) - 2) * 24;
   if ($(".audioedit canvas")) paint($(".audioedit canvas"), p, t, c, true);
 }
 function drawCanvases() {
@@ -228,7 +231,7 @@ function stop(rewind = true) {
 }
 function start() {
   graph?.stop();
-  if (pos >= end(p) * stepTime(p)) pos = 0;
+  if (!recorder && pos >= end(p) * stepTime(p)) pos = 0;
   graph = schedule(audio(), p, pos, u.metro, u.loop && !recorder);
 }
 const meterData = new Float32Array(256);
@@ -411,12 +414,16 @@ function stepEdit(n, i) {
           ([s, m, l]) => n === m && s <= at && at < s + l,
         );
       if (k === -1) {
-        c.pattern.push([at, n, 1]);
+        const next = Math.min(
+          64,
+          ...c.pattern.filter(([s, m]) => m === n && s > at).map(([s]) => s),
+        );
+        c.pattern.push([at, n, Math.min(u.duration, next - at)]);
         added = true;
       } else c.pattern.splice(k, 1);
     }
   });
-  if (!graph && added) preview(audio(), t, n);
+  if (!graph && added) preview(audio(), t, n, p.master);
 }
 let master = 0.8;
 async function act(id, el) {
@@ -700,13 +707,13 @@ function split(t, c, at) {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button"),
     lane = e.target.closest("[data-track]");
-  if (lane && lane.dataset.track !== u.t)
+  if (lane && !e.target.matches("input,.grid") && lane.dataset.track !== u.t)
     select(p.tracks.find((t) => t.id === lane.dataset.track));
   if (el?.dataset.do) return act(el.dataset.do, el);
   if (el?.dataset.step != null)
     return stepEdit(+el.dataset.row, +el.dataset.step);
   if (el?.dataset.preview != null)
-    return preview(audio(), current(), +el.dataset.preview);
+    return preview(audio(), current(), +el.dataset.preview, p.master);
   if (e.target.closest(".lane .labels") && !e.target.matches("input")) draw();
   if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
     dialog.close();
@@ -840,6 +847,7 @@ app.addEventListener("change", (e) => {
     refresh(k === "drive");
   }
   if (el.id === "kit") change(() => (current().kit = +el.value));
+  if (el.id === "duration") u.duration = +el.value;
   if (el.id === "snap") {
     u.grid = +el.value;
     u.snap = true;
@@ -915,7 +923,13 @@ if (
   location.protocol !== "file:" &&
   "serviceWorker" in navigator
 )
-  navigator.serviceWorker.register("./sw.js");
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() =>
+      notice(
+        "Offline install unavailable. Download the standalone version to work offline.",
+      ),
+    );
 async function boot() {
   try {
     const store = await db;

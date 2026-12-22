@@ -8,6 +8,17 @@
 * {
   box-sizing: border-box;
 }
+@media (max-width: 430px) {
+  .dockhead:has(.duration) button[data-do="collapse"] {
+    display: none;
+  }
+  .dockhead:has(.duration) .tab {
+    padding: 0 3px;
+  }
+  .dockhead:has(.duration) {
+    gap: 1px;
+  }
+}
 :root {
   font:
     13px Inter,

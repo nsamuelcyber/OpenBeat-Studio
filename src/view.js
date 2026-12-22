@@ -346,7 +346,8 @@ export function dock(p, u, t, c) {
     tools =
       (drum
         ? `<label class="choice kit">${icon("Drum", 16)}<select id="kit" aria-label="Drum kit">${kits.map((n, i) => '<option value="' + i + '" ' + (t.kit === i ? "selected" : "") + ">" + n + "</option>").join("")}</select>${icon("ChevronDown", 14)}</label>`
-        : Array.from({ length: 4 }, (_, i) =>
+        : `<label class="choice duration"><select id="duration" aria-label="Note length">${[1, 2, 4, 8, 16].map((n) => '<option value="' + n + '" ' + (u.duration === n ? "selected" : "") + ">1/" + 16 / n + "</option>").join("")}</select>${icon("ChevronDown", 14)}</label>` +
+          Array.from({ length: 4 }, (_, i) =>
             btn(
               "bar",
               null,
@@ -363,9 +364,9 @@ export function dock(p, u, t, c) {
     const start = u.bar * 16;
     const rows = drum
       ? voices.map((name, i) => [i, name])
-      : Array.from({ length: 65 }, (_, i) => [
-          84 - i,
-          notes[(84 - i) % 12] + (Math.floor((84 - i) / 12) - 1),
+      : Array.from({ length: 77 }, (_, i) => [
+          96 - i,
+          notes[(96 - i) % 12] + (Math.floor((96 - i) / 12) - 1),
         ]);
     body =
       `<div class="sequence ${drum ? "" : "piano"}" style="--color:${t.color}"><div class="seqrow numbers"><div></div>${Array.from({ length: 16 }, (_, i) => "<b>" + (i + 1) + "</b>").join("")}</div>` +

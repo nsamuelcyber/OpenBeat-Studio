@@ -5,14 +5,16 @@ const { sin, exp, min, tanh } = Math;
 const sounds = new Map(),
   samples = new Map();
 export async function loadAssets(ctx, p) {
+  const decoded = new Map();
   for (const [id, data] of Object.entries(p.assets)) {
     if (!data.startsWith("data:") || !data.includes(";base64,"))
       throw Error("Expected embedded audio");
     const bytes = Uint8Array.from(atob(data.split(",")[1]), (s) =>
       s.charCodeAt(0),
     );
-    samples.set(id, await ctx.decodeAudioData(bytes.buffer));
+    decoded.set(id, await ctx.decodeAudioData(bytes.buffer));
   }
+  for (const [id, buffer] of decoded) samples.set(id, buffer);
 }
 function drum(row, kit) {
   const key = "d" + row + kit;
@@ -103,7 +105,7 @@ export function bufferFor(t, c, bpm) {
   sounds.set(key, b);
   return b;
 }
-export function preview(ctx, t, n) {
+export function preview(ctx, t, n, master) {
   const data =
     t.type === "drums" ? drum(n, t.kit) : new Float32Array(rate * 0.4);
   if (t.type !== "drums") tone(data, 0, n, 0.4, t.type);
@@ -112,7 +114,7 @@ export function preview(ctx, t, n) {
   const src = ctx.createBufferSource();
   src.buffer = b;
   const level = ctx.createGain();
-  level.gain.value = t.volume * 0.7;
+  level.gain.value = t.volume * master * 0.7;
   src.connect(level).connect(ctx.destination);
   src.start();
 }

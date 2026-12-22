@@ -41,7 +41,9 @@ try {
   await mkdir("test-results", { recursive: true });
   await page.screenshot({ path: "test-results/studio.png" });
   await click("play");
-  await page.waitForTimeout(650);
+  await page.waitForFunction(
+    () => document.querySelector("time").textContent !== "00:00.000",
+  );
   assert.notEqual(await page.textContent("time"), "00:00.000");
   await click("stop");
   const step = '.step[data-row="0"][data-step="1"]';
@@ -56,7 +58,9 @@ try {
   assert.equal(await page.getAttribute(step, "aria-pressed"), "true");
   await page.locator(".lane").nth(1).locator(".clip").first().click();
   await page.waitForSelector(".piano");
+  await page.selectOption("#duration", "4");
   await page.click('[data-row="34"][data-step="2"]');
+  assert.equal(await count('[data-row="34"].hit'), 4);
   await click("mixer");
   await page.locator(".mixer [data-do=solo]").first().click();
   assert.equal(await count(".silent"), 4);
@@ -125,11 +129,19 @@ try {
   await mobile.screenshot({ path: "test-results/mobile.png" });
   await mobile.tap("[data-do=play]");
   await mobile.tap("[data-do=stop]");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector(".clip");
+  await page.context().setOffline(false);
+  console.log("Verified offline startup");
   if (process.argv.includes("--portable")) {
     await page.goto(pathToFileURL("OpenBeat-Studio.html").href);
     await page.waitForSelector(".clip");
     await click("play");
-    await page.waitForTimeout(420);
+    await page.waitForFunction(
+      () => document.querySelector("time").textContent !== "00:00.000",
+    );
     assert.notEqual(await page.textContent("time"), "00:00.000");
     console.log("Verified standalone file playback");
   }

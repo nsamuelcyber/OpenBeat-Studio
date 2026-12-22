@@ -181,6 +181,7 @@ export function validate(p) {
   for (const t of p.tracks) {
     if (
       !id(t.id) ||
+      !str(t.type) ||
       !Object.hasOwn(instruments, t.type) ||
       !str(t.name) ||
       !/^#[a-fA-F0-9]{6}$/.test(t.color) ||
@@ -189,6 +190,7 @@ export function validate(p) {
       !between(t.filter, 200, 20000) ||
       !between(t.drive, 0, 1) ||
       !between(t.echo, 0, 1) ||
+      !Number.isInteger(t.kit) ||
       !kits[t.kit] ||
       !Array.isArray(t.clips)
     )

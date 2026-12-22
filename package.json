@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "vite build --base=./",
+    "build": "vite build --base=./ && node scripts/package.mjs",
     "test": "node --test",
-    "test:browser": "node scripts/smoke.mjs"
+    "test:browser": "node scripts/smoke.mjs --portable"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
