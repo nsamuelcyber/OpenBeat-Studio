@@ -51,4 +51,4 @@ The build creates a static site in `dist/` and a portable `OpenBeat-Studio.html`
 
 ## License
 
-OpenBeat Studio is distributed under [GNU AGPL version 3](LICENSE). The project includes original synthesized sounds and a demo arrangement. The build includes the applicable notices for [Lucide](https://github.com/lucide-icons/lucide) and [Inter](https://github.com/rsms/inter). This independent project has no affiliation with BandLab.
+OpenBeat Studio is distributed under [GNU AGPL version 3](LICENSE). The project includes original synthesized sounds and a demo arrangement. The build includes the applicable notices for [Lucide](https://github.com/lucide-icons/lucide) and [Inter](https://github.com/rsms/inter). This independent project.
