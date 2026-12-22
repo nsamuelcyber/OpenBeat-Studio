@@ -3,7 +3,7 @@ import { render } from "./audio";
 import { end, stepTime } from "./song";
 export async function stems(p, notice) {
   const chunks = [],
-    tracks = p.tracks.filter((t) => t.clips.length);
+    tracks = p.tracks.filter((t) => t.clips.some((c) => !c.muted));
   if (!tracks.length) throw Error("Add a clip before exporting stems");
   const seconds = end(p) * stepTime(p);
   if (seconds * tracks.length * 176400 > 1.5e9)

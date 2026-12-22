@@ -250,3 +250,66 @@
 .panelbuttons:has(#toNotes) button {
   font-size: 12px;
 }
+.ai-button {
+  color: #79ddda;
+}
+.panel [hidden] {
+  display: none !important;
+}
+.stemsource,
+.stemicons,
+.stemrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stemicons {
+  padding: 14px 10px;
+  background: #18191d;
+  border-radius: 9px;
+  justify-content: space-evenly;
+}
+.stemicons span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.stemrow {
+  flex-wrap: nowrap;
+  min-height: 47px;
+  border-bottom: 1px solid #393941;
+}
+.stemrow b {
+  width: 95px;
+}
+.stemrow canvas {
+  width: 0;
+  flex: 1;
+  height: 34px;
+}
+#job {
+  margin: 14px 0;
+  color: #c2c4cb;
+  line-height: 1.5;
+}
+#jobBar {
+  width: 100%;
+  accent-color: var(--lime);
+}
+.clip.muted-clip {
+  opacity: 0.36;
+}
+@media (max-width: 1090px) {
+  .ai-button span,
+  .master-tool span,
+  .tools .vocal span {
+    display: none;
+  }
+}
+@media (max-width: 830px) {
+  .ai-button {
+    display: none;
+  }
+}

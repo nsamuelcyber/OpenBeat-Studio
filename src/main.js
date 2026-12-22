@@ -1,5 +1,6 @@
 import "./style.css";
 import "./panels.css";
+import { separator } from "./separate";
 import { styles, loopTracks, variation } from "./loops";
 import { field, panel } from "./panels";
 import { names } from "./voice";
@@ -515,6 +516,12 @@ function options(t, c) {
   modal(
     "Clip options",
     btn("renameClip", "PenLine", "Rename clip", "Rename clip") +
+      btn(
+        "clipMute",
+        "VolumeX",
+        "Toggle clip mute",
+        c.muted ? "Unmute clip" : "Mute clip",
+      ) +
       (t.type === "audio"
         ? ""
         : btn("variation", "Shuffle", "Create variation", "Create variation") +
@@ -601,6 +608,7 @@ async function act(id, el) {
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
+          btn("separate", "AudioLines", "AI Stems", "AI Stems") +
           btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
           btn("mastering", "SlidersVertical", "Mastering", "Mastering") +
           btn(
@@ -741,6 +749,43 @@ async function act(id, el) {
       stop(false);
       draw();
       rackPanel(audio(), p, id === "rack" ? t : null, change, pos);
+      break;
+    case "separate":
+      stop(false);
+      draw();
+      separator({
+        ctx: audio(),
+        p,
+        t,
+        c,
+        asset,
+        download,
+        at: snap(pos / stepTime(p)),
+        add: (rows, assets, source) => {
+          change(() => {
+            if (source) source.muted = true;
+            Object.assign(p.assets, assets);
+            p.tracks.push(...rows);
+            select(rows[0]);
+            u.tab = "mixer";
+            u.closed = false;
+          });
+          $("main").scrollTop = $("main").scrollHeight;
+          notice(
+            "Added " +
+              rows.length +
+              " stems" +
+              (source
+                ? " · Original clip muted"
+                : rows[0].mute
+                  ? " · Unmute to hear with the original"
+                  : ""),
+          );
+        },
+      });
+      break;
+    case "clipMute":
+      if (c) change(() => (c.muted = !c.muted));
       break;
     case "input":
       stop(false);

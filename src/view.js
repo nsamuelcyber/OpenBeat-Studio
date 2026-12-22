@@ -169,6 +169,7 @@ export function shell(p, u) {
  ${btn("select", "MousePointer2", "Select and drag (V)", "", "tool " + (u.tool === "select" ? "on" : ""))}${btn("cut", "Scissors", "Split tool (B)", "", "tool " + (u.tool === "cut" ? "on" : ""))}
  ${sep}${btn("duplicate", "Copy", "Duplicate clip (Ctrl+D)")}${btn("delete", "Trash2", "Delete clip")}
  ${btn("tune", "Waves", "Vocal Tune", "<span>Vocal Tune</span>", "vocal")}
+ ${btn("separate", "AudioLines", "AI Stems", "<span>AI Stems</span>", "ai-button")}
  ${btn("mastering", "SlidersVertical", "Mastering", "<span>Mastering</span>", "master-tool" + (p.mastering ? " on" : ""))}
  <div class="push"></div>
  ${btn("snap", "Magnet", "Toggle snapping", "", "toggle " + (u.snap ? "on" : ""))}
@@ -212,7 +213,7 @@ export function timeline(p, u) {
  <div class="labels"><div class="instrument">${icon(instruments[t.type][2], 21)}</div>
  <div class="info"><div><strong>${esc(t.name)}</strong>${btn("trackMenu", "Ellipsis", "Track options")}</div>
  <div>${controls(t)}${range("volume", t.volume, "Volume for " + esc(t.name))}</div></div></div>
- <div class="grid ${audible(p, t) ? "" : "silent"}">${t.clips.map((c) => `<div tabindex="0" role="button" class="clip ${u.c === c.id ? "selected" : ""}" data-clip="${c.id}" style="left:${c.start * unit}%;width:calc(${c.length * unit}% - 3px)" title="${esc(c.name)} · Double-click for options"><b>${icon(["bass", "keys"].includes(t.type) ? "Music2" : "AudioLines", 13)}${esc(c.name)}</b><canvas></canvas><i class="trim"></i></div>`).join("")}</div></div>`,
+ <div class="grid ${audible(p, t) ? "" : "silent"}">${t.clips.map((c) => `<div tabindex="0" role="button" class="clip ${c.muted ? "muted-clip" : ""} ${u.c === c.id ? "selected" : ""}" data-clip="${c.id}" style="left:${c.start * unit}%;width:calc(${c.length * unit}% - 3px)" title="${esc(c.name)} · Double-click for options"><b>${icon(["bass", "keys"].includes(t.type) ? "Music2" : "AudioLines", 13)}${esc(c.name)}</b><canvas></canvas><i class="trim"></i></div>`).join("")}</div></div>`,
       )
       .join("") +
     `<div class="blank"><div class="labels">${btn("add", "Plus", "Add a track")}</div><div class="grid"></div></div><div class="overlay"><div class="needle"></div></div>`

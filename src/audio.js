@@ -10,9 +10,14 @@ export async function loadAssets(ctx, p) {
   for (const [id, data] of Object.entries(p.assets)) {
     if (!data.startsWith("data:") || !data.includes(";base64,"))
       throw Error("Expected embedded audio");
-    const bytes = Uint8Array.from(atob(data.split(",")[1]), (s) =>
-      s.charCodeAt(0),
-    );
+    const encoded = data.slice(data.indexOf(",") + 1);
+    let bytes;
+    if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(encoded);
+    else {
+      const binary = atob(encoded);
+      bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    }
     decoded.set(id, await ctx.decodeAudioData(bytes.buffer));
   }
   for (const [id, buffer] of decoded) samples.set(id, buffer);
@@ -181,6 +186,7 @@ export function schedule(ctx, p, from = 0, click = false, loop = false) {
   function add(begin, time) {
     for (const t of p.tracks)
       for (const c of t.clips) {
+        if (c.muted) continue;
         const start = c.start * unit,
           skip = Math.max(0, begin - start),
           length = c.length * unit - skip;
