@@ -63,10 +63,22 @@ try {
   await page.click('[data-row="34"][data-step="2"]');
   assert.equal(await count('[data-row="34"].hit'), 4);
   await click("mixer");
+  await click("autoMix");
+  await page.click("#balance");
+  await click("undo");
   await page.locator(".mixer [data-do=solo]").first().click();
   assert.equal(await count(".silent"), 4);
   await click("undo");
   await click("fx");
+  await click("rack");
+  await page.fill("#description", "bright vocal with hall");
+  await page.click("#describe");
+  assert.equal(await page.inputValue("#reverb"), "28");
+  await page.click("#listen");
+  await page.click("#applyRack");
+  await click("mastering");
+  await page.selectOption("#rackPreset", "Warm tape");
+  await page.click("#applyRack");
   await click("reset");
   await click("cut");
   const clip = page.locator(".clip").first();
@@ -78,6 +90,7 @@ try {
   await click("undo");
   await click("undo");
   const song = await download("save");
+  assert.equal(JSON.parse(song).mastering.low, 2);
   assert.equal(JSON.parse(song).tracks.length, 5);
   async function checkVoice() {
     await click("tune");
@@ -104,6 +117,17 @@ try {
   }
   await checkVoice();
   const wav = await download("export");
+  await click("mastering");
+  await page.setInputFiles("#reference", {
+    name: "mix.wav",
+    mimeType: "audio/wav",
+    buffer: wav,
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("#rackMessage").textContent.startsWith("Applied"),
+  );
+  await page.screenshot({ path: "test-results/mastering.png" });
+  await page.click("#applyRack");
   assert.equal(wav.toString("ascii", 0, 4), "RIFF");
   assert(wav.length > 6500000 && wav.subarray(200, 100000).some((v) => v > 0));
   console.log(
@@ -113,6 +137,15 @@ try {
   await click("new");
   await click("go-new");
   assert.equal(await count(".clip"), 0);
+  await click("add");
+  await click("loops");
+  await page.click("#createLoops");
+  assert.equal(await count(".lane"), 3);
+  await page.locator(".clip").first().click({ button: "right" });
+  await click("extend");
+  assert.equal(await count(".clip"), 4);
+  await click("undo");
+  await click("undo");
   await click("add");
   await click("add-drums");
   await page.click(step);
@@ -134,7 +167,9 @@ try {
   await click("history");
   await click("backup");
   await page.waitForSelector("[data-do=restore-0]");
-  await click("close");
+  await click("restore-0");
+  await page.waitForSelector(".lane:nth-child(3)");
+  await page.waitForTimeout(300);
   await click("project");
   const archive = unzipSync(await download("stems"));
   assert.equal(Object.keys(archive).length, 2);

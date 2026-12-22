@@ -169,6 +169,7 @@ export function shell(p, u) {
  ${btn("select", "MousePointer2", "Select and drag (V)", "", "tool " + (u.tool === "select" ? "on" : ""))}${btn("cut", "Scissors", "Split tool (B)", "", "tool " + (u.tool === "cut" ? "on" : ""))}
  ${sep}${btn("duplicate", "Copy", "Duplicate clip (Ctrl+D)")}${btn("delete", "Trash2", "Delete clip")}
  ${btn("tune", "Waves", "Vocal Tune", "<span>Vocal Tune</span>", "vocal")}
+ ${btn("mastering", "SlidersVertical", "Mastering", "<span>Mastering</span>", "master-tool" + (p.mastering ? " on" : ""))}
  <div class="push"></div>
  ${btn("snap", "Magnet", "Toggle snapping", "", "toggle " + (u.snap ? "on" : ""))}
  <label class="choice"><select id="snap" aria-label="Snap interval">${[
@@ -314,6 +315,9 @@ export function dock(p, u, t, c) {
   const empty = (msg, button) =>
     '<div class="empty">' + msg + button + "</div>";
   if (u.tab === "mixer") {
+    tools =
+      btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
+      btn("mastering", "SlidersVertical", "Mastering", "Mastering");
     body =
       '<div class="mixer">' +
       p.tracks
@@ -335,6 +339,7 @@ export function dock(p, u, t, c) {
       '">' +
       esc(t.name) +
       "</strong>" +
+      btn("rack", "AudioLines", "EQ and processing", "EQ & processing") +
       btn("reset", "RotateCcw", "Reset effects", "Reset");
     body =
       '<div class="effects">' +
@@ -358,7 +363,6 @@ export function dock(p, u, t, c) {
     );
   else if (audio) {
     tools =
-      btn("tune", "Waves", "Vocal Tune", "Vocal Tune") +
       btn("split", "Scissors", "Split at playhead", "Split") +
       btn("duplicate", "Copy", "Duplicate clip", "Duplicate");
     body = `<div class="audioedit"><div class="wave"><canvas></canvas><button class="fade-handle" data-fade="fadeIn" title="Drag fade in" style="left:${100 * (c.fadeIn || 0)}%"></button><button class="fade-handle" data-fade="fadeOut" title="Drag fade out" style="left:${100 * (1 - (c.fadeOut || 0))}%"></button></div><div class="cliptools">${btn("fades", "SlidersHorizontal", "Clip gain and fades", "Gain & fades")}${btn("tune", "Waves", "Tune audio clip", "Vocal Tune")}</div></div>`;

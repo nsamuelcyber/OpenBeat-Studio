@@ -94,7 +94,7 @@ export function tunePanel({
  <details><summary>Fine-tune individual notes</summary><div class="fields"><label>Detected note<select id="segment"></select></label>${slider("cents", "Offset", -200, 200, 0, " cents")}</div></details>
  <div class="panelbuttons">
  <button id="dry">${icon("Play", 14)}Original</button><button id="wet" class="raised" disabled>${icon("Headphones", 15)}Preview</button>
- <button id="midi" disabled>${icon("Download", 14)}MIDI</button>
+ <button id="stopVoice">Stop</button><button id="midi" disabled>${icon("Download", 14)}MIDI</button>
  <button class="primary" id="applyVoice" disabled>Apply to clip</button></div>`,
   );
   const $ = (id) => box.querySelector("#" + id);
@@ -146,8 +146,15 @@ export function tunePanel({
     const { notes, regions } = analysis,
       w = canvas.width,
       h = canvas.height;
-    const low = notes.reduce((n, k) => (k ? Math.min(n, k) : n), 120) - 2,
-      high = Math.max(low + 8, notes.reduce((n, k) => Math.max(n, k), 0) + 2);
+    const shift = +$("transpose").value;
+    const low =
+        notes.reduce((n, k) => (k ? Math.min(n, k) : n), 120) -
+        2 +
+        Math.min(0, shift),
+      high = Math.max(
+        low + 8,
+        notes.reduce((n, k) => Math.max(n, k), 0) + 2 + Math.max(0, shift),
+      );
     const x = (i) => (w * i) / notes.length,
       y = (n) => (h * (high - n)) / (high - low);
     g.clearRect(0, 0, w, h);
@@ -235,6 +242,7 @@ export function tunePanel({
     paint();
   }
   $("dry").onclick = () => play(buffer, offset, duration);
+  $("stopVoice").onclick = stop;
   $("midi").onclick = () =>
     download(
       new Blob([midi(analysis, rate, bpm, opts())], { type: "audio/midi" }),

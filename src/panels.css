@@ -209,3 +209,32 @@
     gap: 10px;
   }
 }
+.eq {
+  width: 100%;
+  height: 110px;
+  border-radius: 10px;
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.prompt input[type="text"] {
+  margin: 0;
+}
+@media (max-width: 980px) {
+  .master-tool span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .master-tool {
+    display: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 780px) {
+  .dockhead button[data-do="rack"],
+  .dockhead button[data-do="autoMix"] {
+    display: flex;
+  }
+}

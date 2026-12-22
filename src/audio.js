@@ -1,3 +1,4 @@
+import { rack } from "./mix.js";
 import { audible, end, stepTime, clamp, envelope } from "./song.js";
 const rate = 44100,
   tau = 2 * Math.PI;
@@ -129,8 +130,9 @@ function strip(ctx, bus, t, unit) {
   dist.curve = Float32Array.from({ length: 2049 }, (_, i) =>
     t.drive ? tanh((i / 1024 - 1) * (1 + t.drive * 6)) : i / 1024 - 1,
   );
-  dist.connect(filter).connect(gain).connect(pan).connect(bus);
-  filter.connect(delay).connect(wet).connect(gain);
+  const processed = rack(ctx, dist.connect(filter), t.rack);
+  processed.connect(gain).connect(pan).connect(bus);
+  processed.connect(delay).connect(wet).connect(gain);
   return {
     input: dist,
     gain: gain.gain,
@@ -160,7 +162,10 @@ export function schedule(ctx, p, from = 0, click = false, loop = false) {
   limiter.knee.value = 5;
   limiter.ratio.value = 8;
   limiter.attack.value = 0.003;
-  master.connect(limiter).connect(meter).connect(ctx.destination);
+  rack(ctx, master, p.mastering)
+    .connect(limiter)
+    .connect(meter)
+    .connect(ctx.destination);
   const graph = {
     master,
     meter,

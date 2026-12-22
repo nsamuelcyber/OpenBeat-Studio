@@ -1,5 +1,9 @@
 import "./style.css";
 import "./panels.css";
+import { styles, loopTracks, variation } from "./loops";
+import { field, panel } from "./panels";
+import { names } from "./voice";
+import { autoMix, rackPanel } from "./mix-panel";
 import { stems, renderTrack } from "./exports";
 import { clipPanel } from "./edit";
 import {
@@ -501,6 +505,15 @@ function options(t, c) {
   modal(
     "Clip options",
     btn("renameClip", "PenLine", "Rename clip", "Rename clip") +
+      (t.type === "audio"
+        ? ""
+        : btn("variation", "Shuffle", "Create variation", "Create variation") +
+          btn(
+            "extend",
+            "Copy",
+            "Extend with variation",
+            "Extend with variation",
+          )) +
       btn("fades", "SlidersHorizontal", "Gain and fades", "Gain & fades") +
       btn("duplicate", "Copy", "Duplicate", "Duplicate") +
       btn("split", "Scissors", "Split", "Split at playhead") +
@@ -578,6 +591,8 @@ async function act(id, el) {
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
+          btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
+          btn("mastering", "SlidersVertical", "Mastering", "Mastering") +
           btn(
             "input",
             "Settings2",
@@ -648,6 +663,74 @@ async function act(id, el) {
           .join("") +
           '<p>Drag a clip to move it or drag its right edge to trim or repeat. Double-click a clip for options. Changes save in this browser.</p><p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a></p>',
       );
+      break;
+    case "variation":
+    case "extend":
+      if (t && c && t.type !== "audio")
+        change(() => select(t, variation(t, c, id === "extend")));
+      break;
+    case "loops": {
+      stop(false);
+      draw();
+      const box = panel(
+        "Loop builder",
+        "Create four bars of editable instrument parts at the playhead.",
+        '<div class="fields three">' +
+          field("groove", "Groove", styles) +
+          field(
+            "root",
+            "Key",
+            names.map((n, i) => [i, n]),
+            9,
+          ) +
+          field("mode", "Scale", ["Minor", "Major"]) +
+          "</div>" +
+          '<div class="fields">' +
+          ["drums", "bass", "keys", "lead", "pad"]
+            .map(
+              (type, i) =>
+                '<label class="check"><input type="checkbox" value="' +
+                type +
+                '" ' +
+                (i < 3 ? "checked" : "") +
+                ">" +
+                instruments[type][0] +
+                "</label>",
+            )
+            .join("") +
+          '</div><div class="panelbuttons"><button class="primary" id="createLoops">Add layers</button></div>',
+      );
+      box.querySelector("#createLoops").onclick = () => {
+        const parts = [...box.querySelectorAll("input:checked")].map(
+          (b) => b.value,
+        );
+        if (!parts.length) return;
+        const rows = loopTracks(
+          $("#groove").value,
+          +$("#root").value,
+          $("#mode").value,
+          parts,
+          snap(pos / stepTime(p)),
+        );
+        change(() => {
+          p.tracks.push(...rows);
+          select(rows[0]);
+          u.tab = "editor";
+          u.closed = false;
+        });
+        $("main").scrollTop = $("main").scrollHeight;
+        box.close();
+      };
+      break;
+    }
+    case "autoMix":
+      autoMix(p, change);
+      break;
+    case "rack":
+    case "mastering":
+      stop(false);
+      draw();
+      rackPanel(audio(), p, id === "rack" ? t : null, change, pos);
       break;
     case "input":
       stop(false);
@@ -788,21 +871,22 @@ async function act(id, el) {
     case "add":
       modal(
         "Add track",
-        Object.entries(instruments)
-          .map(([k, [label, color, ic]]) =>
-            btn(
-              k === "audio" ? "import" : "add-" + k,
-              null,
-              label,
-              '<span class="badge" style="--color:' +
-                color +
-                '">' +
-                icon(ic, 19) +
-                "</span>" +
-                (k === "audio" ? "Import audio" : label),
-            ),
-          )
-          .join("") +
+        btn("loops", "Grid2X2", "Loop builder", "Loop builder", "on") +
+          Object.entries(instruments)
+            .map(([k, [label, color, ic]]) =>
+              btn(
+                k === "audio" ? "import" : "add-" + k,
+                null,
+                label,
+                '<span class="badge" style="--color:' +
+                  color +
+                  '">' +
+                  icon(ic, 19) +
+                  "</span>" +
+                  (k === "audio" ? "Import audio" : label),
+              ),
+            )
+            .join("") +
           btn("record", "Mic", "Record microphone", "Record microphone"),
       );
       break;
@@ -816,6 +900,7 @@ async function act(id, el) {
           btn("cloneTrack", "Copy", "Duplicate", "Duplicate track") +
           btn("stem", "Download", "Export track WAV", "Export track WAV") +
           btn("fx", "SlidersHorizontal", "Effects", "Track effects") +
+          btn("rack", "AudioLines", "EQ and processing", "EQ & processing") +
           btn("delTrack", "Trash2", "Delete", "Delete track"),
       );
       break;
@@ -907,7 +992,9 @@ async function act(id, el) {
       draw();
       break;
     case "reset":
-      change(() => Object.assign(t, { filter: 20000, echo: 0, drive: 0 }));
+      change(() =>
+        Object.assign(t, { filter: 20000, echo: 0, drive: 0, rack: undefined }),
+      );
       break;
     case "bar":
       u.bar = +el.dataset.bar;
@@ -1133,7 +1220,8 @@ $("#open").onchange = async (e) => {
 window.ondragover = (e) => e.preventDefault();
 window.ondrop = (e) => {
   e.preventDefault();
-  if (!recorder) importFiles([...e.dataTransfer.files]);
+  if (!recorder && !requesting && !document.querySelector("dialog[open]"))
+    importFiles([...e.dataTransfer.files]);
 };
 window.onkeydown = (e) => {
   if (

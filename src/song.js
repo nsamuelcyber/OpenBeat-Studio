@@ -1,3 +1,4 @@
+import { validRack } from "./mix.js";
 export const kits = ["Studio 808", "Lo-Fi Kit", "Tight Pop"];
 export const voices = ["Kick", "Snare", "Closed Hat", "Open Hat", "Clap"];
 export const instruments = {
@@ -173,6 +174,7 @@ export function validate(p) {
     str(x) && /^[a-zA-Z0-9-]+$/.test(x) && !ids.has(x) && ids.add(x);
   if (
     p?.version !== 1 ||
+    !validRack(p.mastering) ||
     !str(p.title) ||
     !between(p.bpm, 40, 240) ||
     !between(p.master, 0, 1) ||
@@ -183,6 +185,7 @@ export function validate(p) {
   for (const t of p.tracks) {
     if (
       !id(t.id) ||
+      !validRack(t.rack) ||
       !str(t.type) ||
       !Object.hasOwn(instruments, t.type) ||
       !str(t.name) ||
