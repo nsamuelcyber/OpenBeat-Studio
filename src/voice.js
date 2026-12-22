@@ -232,20 +232,38 @@ export function processVoice(channels, rate, analysis, opts) {
     }
   return output;
 }
-export function midi(analysis, rate, bpm, opts) {
-  const events = [],
-    tempo = round(60000000 / bpm);
-  function delta(t) {
-    const nums = [t & 127];
-    while ((t >>= 7)) nums.unshift((t & 127) | 128);
-    events.push(...nums);
-  }
-  events.push(0, 255, 81, 3, tempo >> 16, (tempo >> 8) & 255, tempo & 255);
-  let last = 0;
-  const ticks = (frame) =>
-    round((((frame * analysis.hop) / rate) * bpm * 480) / 60);
-  for (const [i, r] of analysis.regions.entries()) {
-    const n = max(
+export function guessKey(regions) {
+  const weights = new Array(12).fill(0);
+  for (const r of regions) weights[round(r.pitch) % 12] += r.to - r.from;
+  if (weights.filter(Boolean).length < 3) return null;
+  let best = { score: -Infinity };
+  for (let root = 0; root < 12; root++)
+    for (const scale of ["Major", "Minor"]) {
+      const score = weights.reduce((sum, w, n) => {
+        const degree = scales[scale].indexOf((12 + n - root) % 12);
+        return (
+          sum +
+          w *
+            (degree < 0
+              ? -2
+              : degree === 0
+                ? 2
+                : degree === 2 || degree === 4
+                  ? 1.4
+                  : 1)
+        );
+      }, 0);
+      if (score > best.score) best = { root, scale, score };
+    }
+  return best;
+}
+export function melody(analysis, rate, bpm, opts) {
+  const steps = (frame) =>
+    ((((frame * analysis.hop) / rate) * bpm) / 15) * (opts.stretch ?? 1);
+  return analysis.regions.map((r, i) => ({
+    start: steps(r.from),
+    end: steps(r.to),
+    pitch: max(
       0,
       min(
         127,
@@ -256,12 +274,25 @@ export function midi(analysis, rate, bpm, opts) {
             (opts.edits[i] || 0) / 100,
         ),
       ),
-    );
-    delta(ticks(r.from) - last);
+    ),
+  }));
+}
+export function midi(analysis, rate, bpm, opts) {
+  const events = [],
+    tempo = round(60000000 / bpm);
+  function delta(t) {
+    const nums = [t & 127];
+    while ((t >>= 7)) nums.unshift((t & 127) | 128);
+    events.push(...nums);
+  }
+  events.push(0, 255, 81, 3, tempo >> 16, (tempo >> 8) & 255, tempo & 255);
+  let last = 0;
+  for (const { start, end, pitch: n } of melody(analysis, rate, bpm, opts)) {
+    delta(round(start * 120) - last);
     events.push(144, n, 96);
-    delta(ticks(r.to) - ticks(r.from));
+    delta(round(end * 120) - round(start * 120));
     events.push(128, n, 0);
-    last = ticks(r.to);
+    last = round(end * 120);
   }
   events.push(0, 255, 47, 0);
   const size = events.length;

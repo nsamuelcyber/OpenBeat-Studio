@@ -38,7 +38,7 @@ test("custom scale, manual offsets, stretch and audio-to-MIDI", () => {
   assert.equal(b.length, Math.round(rate * 1.35));
   const file = midi(info, rate, 100, opts);
   assert.equal(Buffer.from(file.slice(0, 4)).toString(), "MThd");
-  assert.equal(file[file.indexOf(144, 28) + 1], 70 - 12);
+  assert.equal(file[file.indexOf(144, 28) + 1], 58);
 });
 test("silence is unvoiced and stays silent", () => {
   const a = tone(0),

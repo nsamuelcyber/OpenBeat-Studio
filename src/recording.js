@@ -1,5 +1,4 @@
 import { panel, field, slider, sliders } from "./panels";
-import { clamp } from "./song";
 export const recording = {
   device: "",
   bars: 0,

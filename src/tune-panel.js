@@ -1,5 +1,5 @@
 import VoiceWorker from "./voice-worker.js?worker&inline";
-import { names, scales, midi, label, nearest } from "./voice";
+import { names, scales, midi, label, nearest, guessKey, melody } from "./voice";
 import { field, panel, slider, sliders } from "./panels";
 import { icon } from "./view";
 import { wav } from "./audio";
@@ -53,6 +53,7 @@ export function tunePanel({
   bpm,
   download,
   apply,
+  addMelody,
   volume,
 }) {
   const rate = buffer.sampleRate,
@@ -67,7 +68,7 @@ export function tunePanel({
   const box = panel(
     "Vocal Tune",
     title + "  ·  " + duration.toFixed(2) + " s  ·  Best with one voice",
-    `<div class="pitchmap"><canvas width="1250" height="210"></canvas><span id="reading">Finding notes…</span></div>
+    `<div class="pitchmap"><canvas width="1250" height="210"></canvas><button id="keyGuess" disabled>Suggest key</button><span id="reading">Finding notes…</span></div>
  <div class="fields three">
  ${field("preset", "Preset", Object.keys(presets))}
  ${field(
@@ -95,6 +96,7 @@ export function tunePanel({
  <div class="panelbuttons">
  <button id="dry">${icon("Play", 14)}Original</button><button id="wet" class="raised" disabled>${icon("Headphones", 15)}Preview</button>
  <button id="stopVoice">Stop</button><button id="midi" disabled>${icon("Download", 14)}MIDI</button>
+ <button id="toNotes" disabled>Piano roll</button>
  <button class="primary" id="applyVoice" disabled>Apply to clip</button></div>`,
   );
   const $ = (id) => box.querySelector("#" + id);
@@ -239,10 +241,32 @@ export function tunePanel({
       )
       .forEach((el) => (el.disabled = v));
     $("midi").disabled = v || !analysis?.regions.length;
+    $("toNotes").disabled = $("midi").disabled;
+    $("keyGuess").disabled = $("midi").disabled;
     paint();
   }
   $("dry").onclick = () => play(buffer, offset, duration);
   $("stopVoice").onclick = stop;
+  $("keyGuess").onclick = () => {
+    const key = guessKey(analysis.regions);
+    if (!key) {
+      $("reading").textContent = "Need at least three different notes.";
+      return;
+    }
+    $("key").value = key.root;
+    $("scale").value = key.scale;
+    scale();
+    $("reading").textContent =
+      "Estimated " +
+      names[key.root] +
+      " " +
+      key.scale.toLowerCase() +
+      " · check by ear";
+  };
+  $("toNotes").onclick = () => {
+    addMelody(melody(analysis, rate, bpm, opts()));
+    box.close();
+  };
   $("midi").onclick = () =>
     download(
       new Blob([midi(analysis, rate, bpm, opts())], { type: "audio/midi" }),

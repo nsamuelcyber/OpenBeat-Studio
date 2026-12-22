@@ -238,3 +238,15 @@
     display: flex;
   }
 }
+#keyGuess {
+  float: right;
+  font-size: 11px;
+  color: var(--lime);
+  height: 22px;
+}
+.panelbuttons:has(#toNotes) {
+  gap: 4px;
+}
+.panelbuttons:has(#toNotes) button {
+  font-size: 12px;
+}

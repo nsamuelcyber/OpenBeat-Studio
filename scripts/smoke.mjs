@@ -97,6 +97,8 @@ try {
     await click("practice");
     await page.waitForSelector("#wet:enabled");
     assert.ok((await count("#segment option")) >= 5);
+    await page.click("#keyGuess");
+    assert.notEqual(await page.inputValue("#scale"), "Chromatic");
     await page.selectOption("#preset", "Hard tune");
     await page.selectOption("#scale", "Minor");
     await page.selectOption("#key", "9");
@@ -111,6 +113,11 @@ try {
     await page.waitForSelector("#wet:enabled");
     await page.click("#applyVoice");
     await page.waitForSelector('.clip[title*="Tuned"]');
+    await click("tune");
+    await page.click("#toNotes");
+    await page.waitForSelector(".piano .step.hit");
+    assert.equal(await count(".lane"), 7);
+    await click("undo");
     await click("undo");
     await click("undo");
     assert.equal(await count(".lane"), 5);

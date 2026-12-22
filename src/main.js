@@ -258,6 +258,12 @@ function draw() {
   u.recording = !!recorder;
   app.classList.toggle("closed", !!u.closed);
   app.innerHTML = shell(p, u);
+  if (recorder || requesting) {
+    for (const el of app.querySelectorAll(
+      "input,select,button:not([data-do=record],[data-do=stop],[data-do=play])",
+    ))
+      el.disabled = true;
+  }
   saved(status);
   const a = $(".arrangement");
   a.innerHTML = timeline(p, u);
@@ -448,6 +454,8 @@ async function record() {
     await countIn(ctx, p.bpm, notice, pendingRecording.signal);
     if (pendingRecording.signal.aborted) {
       stream.getTracks().forEach((t) => t.stop());
+      requesting = false;
+      draw();
       return;
     }
     const at = snap(pos / stepTime(p));
@@ -495,6 +503,8 @@ async function record() {
   } catch {
     stream?.getTracks().forEach((t) => t.stop());
     recorder = null;
+    requesting = false;
+    draw();
     notice("Microphone unavailable. Allow microphone access and try again.");
   } finally {
     requesting = false;
@@ -797,6 +807,50 @@ async function act(id, el) {
         volume: p.master,
         bpm: p.bpm,
         download,
+        addMelody: (events) => {
+          change(() => {
+            const keys = track("keys", true);
+            keys.name = "Vocal melody";
+            const chunks = new Map();
+            for (const event of events) {
+              let start = Math.round(event.start);
+              const end = Math.max(start + 1, Math.round(event.end));
+              while (start < end) {
+                const bar = Math.floor(start / 64) * 64;
+                if (!chunks.has(bar)) {
+                  const part = clip(
+                    "keys",
+                    c.start + bar,
+                    0,
+                    64,
+                    "Vocal melody",
+                  );
+                  part.pattern = [];
+                  part.length = 0;
+                  chunks.set(bar, part);
+                }
+                const part = chunks.get(bar),
+                  length = Math.min(end - start, 64 - (start - bar));
+                const pitch = clamp(event.pitch, 20, 96);
+                if (
+                  !part.pattern.some(
+                    ([s, n]) => s === start - bar && n === pitch,
+                  )
+                )
+                  part.pattern.push([start - bar, pitch, length]);
+                part.length = Math.max(part.length, start - bar + length);
+                start += length;
+              }
+            }
+            keys.clips = [...chunks.values()];
+            p.tracks.push(keys);
+            select(keys);
+            u.tab = "editor";
+            u.closed = false;
+          });
+          $("main").scrollTop = $("main").scrollHeight;
+          notice("Added quantized notes on a new piano track");
+        },
         apply: async (blob) => {
           const { id, data } = await asset(blob);
           change(() => {
@@ -1047,7 +1101,7 @@ function position(e, grid) {
 let dragging,
   lastTap = {};
 app.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0 || recorder) return;
+  if (e.button !== 0 || recorder || requesting) return;
   if (e.target.dataset.fade) {
     const el = e.target,
       key = el.dataset.fade,
