@@ -159,6 +159,7 @@ export function shell(p, u) {
  <div class="tempo"><input type="number" min="40" max="240" aria-label="Tempo" value="${p.bpm}" id="bpm"><span>BPM</span></div>
  ${sep}<strong title="Time signature">4/4</strong>${sep}${btn("metro", "Metro", "Metronome", "", "toggle " + (u.metro ? "on" : ""))}
  ${btn("input", "Settings2", "Recording settings", "", "input-settings")}
+ ${u.liveActive ? btn("monitorMute", u.monitorMuted ? "VolumeX" : "Headphones", u.monitorMuted ? "Unmute monitoring" : "Mute monitoring", '<span id="livePitch">' + (u.monitorMuted ? "Muted" : "Listening…") + "</span>", "monitoring " + (u.monitorMuted ? "" : "on")) : btn("live", "Headphones", "Live Tune", "<span>Live Tune</span>", "live-open " + (u.live ? "on" : ""))}
  <div class="central">${btn("loop", "Repeat2", "Loop song (L)", "", "toggle " + (u.loop ? "on" : ""))}${btn("back", "SkipBack", "Return to start (Home)")}${btn("stop", "Square", "Stop and rewind")}${btn("play", u.playing ? "Pause" : "Play", u.playing ? "Pause (Space)" : "Play (Space)", "", "play")}${btn("record", null, u.recording ? "Finish recording" : "Record microphone (R)", "<i></i>", "record " + (u.recording ? "active" : ""))}${sep}<time>00:00<span>.000</span></time></div>
  <div class="push"></div>
  <div class="meters"><i></i><i></i></div>

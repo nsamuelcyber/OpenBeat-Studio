@@ -1,3 +1,69 @@
+.monitor-display {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #16171b;
+  border-radius: 10px;
+  padding: 14px;
+}
+.monitor-display div {
+  display: flex;
+  gap: 12px;
+  color: var(--lime);
+  align-items: center;
+  min-width: 146px;
+}
+.monitor-display meter {
+  flex: 1;
+  min-width: 0;
+}
+.monitor-display meter::-webkit-meter-optimum-value {
+  background: var(--lime);
+}
+.live-open,
+.monitoring {
+  font-size: 12px;
+}
+.live-open.on,
+.monitoring.on {
+  background: #bcf97615;
+  color: var(--lime);
+}
+@media (max-width: 1180px) {
+  .live-open span,
+  #livePitch {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .transport:has(.monitoring) .tempo,
+  .transport:has(.monitoring) > strong,
+  .transport:has(.monitoring) > .sep {
+    display: none;
+  }
+}
+@media (max-width: 830px) {
+  .live-open {
+    display: none;
+  }
+  .monitor-display {
+    gap: 7px;
+    padding: 9px;
+  }
+}
+@media (max-width: 460px) {
+  .monitor-display div {
+    min-width: 0;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .monitor-display .raised {
+    padding: 0 8px;
+  }
+  .transport:has(.monitoring) [data-do="metro"] {
+    display: none;
+  }
+}
 .panel {
   width: min(650px, 94vw);
   padding: 22px;

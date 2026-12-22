@@ -1,5 +1,6 @@
 import "./style.css";
 import "./panels.css";
+import { live, livePanel, monitor, pitchText } from "./live";
 import { separator } from "./separate";
 import { styles, loopTracks, variation } from "./loops";
 import { field, panel } from "./panels";
@@ -58,7 +59,7 @@ let p = project(),
 const current = () => p.tracks.find((t) => t.id === u.t);
 const selected = () => current()?.clips.find((c) => c.id === u.c);
 const audio = () => {
-  ctx ??= new AudioContext();
+  ctx ??= new AudioContext({ latencyHint: "interactive" });
   ctx.resume();
   return ctx;
 };
@@ -257,11 +258,14 @@ function draw() {
   u.redo = redo.length;
   u.playing = !!graph;
   u.recording = !!recorder;
+  u.live = live.enabled;
+  u.liveActive = !!activeMonitor;
+  u.monitorMuted = monitorMuted;
   app.classList.toggle("closed", !!u.closed);
   app.innerHTML = shell(p, u);
   if (recorder || requesting) {
     for (const el of app.querySelectorAll(
-      "input,select,button:not([data-do=record],[data-do=stop],[data-do=play])",
+      "input,select,button:not([data-do=record],[data-do=stop],[data-do=play],[data-do=monitorMute])",
     ))
       el.disabled = true;
   }
@@ -432,6 +436,13 @@ async function importFiles(files) {
 let requesting = false,
   pendingRecording,
   punchTimer;
+let activeMonitor = null,
+  monitorMuted = false;
+function disconnectMonitor() {
+  activeMonitor?.close();
+  activeMonitor = null;
+  monitorMuted = false;
+}
 async function record() {
   if (recorder) {
     stop(false);
@@ -450,10 +461,27 @@ async function record() {
   try {
     audio();
     stream = await microphone(recording.device);
+    if (live.enabled && !pendingRecording.signal.aborted) {
+      activeMonitor = await monitor(
+        ctx,
+        stream,
+        live,
+        (m) => {
+          const status = $("#livePitch");
+          if (status && !monitorMuted) status.textContent = pitchText(m);
+        },
+        () => {
+          if (recorder?.state === "recording") stop(false);
+          pendingRecording?.abort();
+          notice("Live processing stopped. Disable Live Tune to record dry.");
+        },
+      );
+    }
     stop(false);
     draw();
     await countIn(ctx, p.bpm, notice, pendingRecording.signal);
     if (pendingRecording.signal.aborted) {
+      disconnectMonitor();
       stream.getTracks().forEach((t) => t.stop());
       requesting = false;
       draw();
@@ -461,22 +489,33 @@ async function record() {
     }
     const at = snap(pos / stepTime(p));
     pos = at * stepTime(p);
-    recorder = new MediaRecorder(stream);
+    const print = !!activeMonitor && live.print;
+    const delay = recording.latency + (print ? 22 : 0);
+    recorder = new MediaRecorder(activeMonitor?.stream ?? stream);
+    stream.getAudioTracks()[0].onended = () => {
+      if (recorder?.state === "recording") stop(false);
+    };
     const chunks = [];
     recorder.ondataavailable = (e) => chunks.push(e.data);
     recorder.onstop = async () => {
       clearTimeout(punchTimer);
+      disconnectMonitor();
       stream.getTracks().forEach((t) => t.stop());
       const blob = new Blob(chunks, { type: recorder.mimeType });
       recorder = null;
       stop(false);
       draw();
       try {
-        await importSound(blob, at, "Recording " + (p.tracks.length + 1), {
-          target,
-          limit,
-          delay: recording.latency / 1000,
-        });
+        await importSound(
+          blob,
+          at,
+          (print ? "Tuned take " : "Recording ") + (p.tracks.length + 1),
+          {
+            target,
+            limit,
+            delay: delay / 1000,
+          },
+        );
       } catch {
         download(blob, ".webm");
         notice("Could not decode recording. Saved the raw take.");
@@ -497,16 +536,28 @@ async function record() {
         () => {
           if (recorder?.state === "recording") stop(false);
         },
-        limit * stepTime(p) * 1000 + recording.latency,
+        limit * stepTime(p) * 1000 + delay,
       );
     draw();
-    notice("Recording • Press R or Stop to finish", 3200);
-  } catch {
+    notice(
+      activeMonitor
+        ? print
+          ? "Monitoring & recording tuned voice"
+          : "Monitoring tuned voice · Saving original"
+        : "Recording • Press R or Stop to finish",
+      3200,
+    );
+  } catch (error) {
+    disconnectMonitor();
     stream?.getTracks().forEach((t) => t.stop());
     recorder = null;
     requesting = false;
     draw();
-    notice("Microphone unavailable. Allow microphone access and try again.");
+    notice(
+      live.enabled
+        ? "Live Tune unavailable. " + error.message
+        : "Microphone unavailable. Allow microphone access and try again.",
+    );
   } finally {
     requesting = false;
     pendingRecording = null;
@@ -572,6 +623,12 @@ async function act(id, el) {
   const t = current(),
     c = selected();
   dialog.close();
+  if (id === "monitorMute" && activeMonitor) {
+    monitorMuted = !monitorMuted;
+    activeMonitor.mute(monitorMuted);
+    draw();
+    return;
+  }
   if (requesting) {
     if (["stop", "record", "play"].includes(id)) {
       pendingRecording.abort();
@@ -608,6 +665,7 @@ async function act(id, el) {
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
+          btn("live", "Headphones", "Live Tune", "Live Tune") +
           btn("separate", "AudioLines", "AI Stems", "AI Stems") +
           btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
           btn("mastering", "SlidersVertical", "Mastering", "Mastering") +
@@ -787,6 +845,11 @@ async function act(id, el) {
     case "clipMute":
       if (c) change(() => (c.muted = !c.muted));
       break;
+    case "live":
+      stop(false);
+      draw();
+      livePanel(audio, draw);
+      break;
     case "input":
       stop(false);
       draw();
@@ -833,6 +896,12 @@ async function act(id, el) {
           "Vocal Tune",
           "<p>Select a voice clip to correct pitch, layer harmonies or convert a melody to MIDI.</p>" +
             btn("record", "Mic", "Record microphone", "Record microphone") +
+            btn(
+              "live",
+              "Headphones",
+              "Live Tune",
+              "Live Tune while recording",
+            ) +
             btn("import", "Upload", "Import audio", "Import audio") +
             btn(
               "practice",
