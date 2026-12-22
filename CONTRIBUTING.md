@@ -8,6 +8,9 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | --- | --- |
 | `src/song.js` | Song data, demo patterns, validation and clip operations |
 | `src/audio.js` | Synthesis, scheduling, effects, mixing and WAV encoding |
+| `src/live.js` and `src/live-dsp.js` | Headphone monitoring, recording routing and the pitch correction AudioWorklet |
+| `src/separate.js` and `src/separate-worker.js` | Stem preview and import, local SCNet inference and progress |
+| `src/performance.js` and `src/midi.js` | Keyboard, pads, Web MIDI, quantization and file conversion |
 | `src/voice.js`, `src/voice-worker.js` and `src/tune-panel.js` | Pitch tracking, pitch shifting, time stretching and melody transcription |
 | `src/mix.js` and `src/mix-panel.js` | Signal processing, mix balancing, EQ and mastering |
 | `src/recording.js`, `src/edit.js`, `src/exports.js` and `src/loops.js` | Recording setup, clip envelopes, stem packaging and backing parts |
@@ -22,11 +25,13 @@ Time in the song model is measured in sixteenth notes. The audio engine converts
 
 1. Fork the repository, create a branch and run `npm ci` with Node.js 24.
 2. Keep each commit focused and add a regression test for bug fixes.
-3. Run `npm test`, `npm run build` and `npm run test:browser`. The last command uses Chrome by default. Set `BROWSER_CHANNEL=msedge` to use installed Edge.
+3. Run `npm test`, `npm run build`, `npm run test:browser`, `npm run test:live` and `npm run test:stems`. Browser tests use Chrome by default. Set `BROWSER_CHANNEL=msedge` to use installed Edge. Live tests generate a 430 Hz test signal. Stem tests run the bundled model offline on a synthetic mix and check WAV data and track insertion.
 4. Explain the user-visible change and how you tested it. For layout changes include a screenshot using the demo song.
 
 Do not commit private recordings, credentials, local settings or assets without redistribution rights. Contributions should be compatible with the project license.
 
 ## Maintainer releases
+
+The build verifies the SHA-256 of the [SCNet int8 model](https://huggingface.co/audiojs/scnet) in `public/`, bundles the matching ONNX WebAssembly runtime and includes the third-party notices. When updating these assets, review their licenses, checksums and browser tests together.
 
 Push reviewed source commits to `main`. Update the roadmap and changelog when features ship. Build from the release commit, run the browser checks and publish the contents of `dist/` to the root of the `gh-pages` branch, including `.nojekyll`. Keep that branch separate from the source. Verify the public app loads, plays and reopens offline. Create a versioned GitHub release at the matching source commit with `OpenBeat-Studio.html` attached. Use the same asset filename so the README download link stays valid.

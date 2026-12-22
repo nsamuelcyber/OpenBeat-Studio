@@ -24,19 +24,26 @@
 
 See the [feature comparison](docs/FEATURES.md) for current limits and open work.
 
+## 0.3.0 — Instruments, performance and live vocals
+
+- [x] Web MIDI input, MIDI file import, instrument arrangement MIDI export, velocity and swing
+- [x] Playable on-screen keyboard and drum pads with take capture
+- [x] Eight editable grooves, original synthesized sounds and [license notes](README.md#license)
+- [x] Live pitch correction with headphone monitoring, original or tuned recording
+- [x] Offline AI separation into two or four stems with WAV downloads and editable tracks
+
 ## Proposed next milestones
 
-### Instruments and performance
+### Timing and performance
 
-- [ ] MIDI device input, MIDI file import, full song MIDI export, velocity and swing
-- [ ] Playable on-screen keyboard and drum pads
-- [ ] Pattern library with original sounds and documented licenses
 - [ ] Additional time signatures and tempo automation
+- [ ] Overdub MIDI against the arrangement, sustain pedal and continuous controllers
+- [ ] Physical-device latency and monitoring tests
 
 ### Mixing and mastering
 
-- [ ] Live pitch-corrected monitoring and improved noise and reverb removal
-- [ ] Source separation from mixed audio
+- [ ] Improved noise and reverb removal
+- [ ] Evaluate separation quality on a wider range of licensed mixes
 - [ ] Automation lanes, flexible effect chains and plugin support
 - [ ] Loudness and true-peak metering
 

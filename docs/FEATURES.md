@@ -1,12 +1,14 @@
 # OpenBeat Studio feature comparison
 
-Reviewed on December 22, 2026 for OpenBeat Studio 0.2.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
+Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.3.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
 
 ## Tools you can use today
 
-| Workflow and published reference | OpenBeat Studio 0.2.0 | Current limits |
+| Workflow and published reference | OpenBeat Studio 0.3.0 | Current limits |
 | --- | --- | --- |
-| [Automatic tuning and custom scales](https://help.bandlab.com/hc/en-us/articles/29099155628953-AutoPitch-FAQ) | Select an audio clip → Vocal Tune. Choose a key and scale, toggle individual notes, adjust correction strength and speed, or ask for a key estimate. | Works after capture. Best with one clear pitched source. Key estimates need at least three distinct notes. |
+| [Automatic tuning and custom scales](https://help.bandlab.com/hc/en-us/articles/29099155628953-AutoPitch-FAQ) | Live Tune monitors your voice and can save original or corrected takes. Choose key, scale, amount and speed. For recorded clips, Vocal Tune also offers custom notes and key estimation. | Best with one clear pitched source. Monitoring latency depends on device and browser. Key estimates need at least three distinct notes. |
+| [Source separation](https://www.bandlab.com/membership) | AI Stems uses local SCNet inference to split files, selected clips or the opening four bars of a mix. Preview the parts and add tracks or download a ZIP. | Vocals and instrumental, or vocals, drums, bass and other. Piano and guitar share the other stem. Long files need substantial memory and results may include bleed. |
+| [Instruments and beats](https://blog.bandlab.com/bandlab-membership/) | Perform plays keys and pads with a controller, touch or computer keys. Record velocity, apply swing and import or export MIDI. Loop builder offers eight editable grooves. | Fixed 4/4 and project tempo. Sixteenth-note capture. Five drum voices and four pitched instruments. No MIDI overdub, pedal or pitch wheel recording. |
 | [Manual pitch correction](https://help.bandlab.com/hc/en-us/articles/56402732548633-Fine-tune-your-recording-with-Retune) | Click a detected note and shift its target by up to 200 cents either way. Compare Original and Preview. | Detection can miss short notes or split a vibrato. No freehand pitch drawing. Save a copy before applying edits. |
 | [Harmonizer and voice effects](https://blog.bandlab.com/bandlab-membership/) | Layer a fixed interval, transpose voiced frames or choose a voice preset. | One added voice. Shifts can alter timbre. No trained voice models, gender conversion or cloned voices. |
 | [Voice cleanup](https://www.bandlab.com/membership) | Enable cleanup in Vocal Tune to filter rumble and attenuate quiet gaps. Use track EQ to shape tone. | Noise during singing, room reflections and reverb may remain. |
@@ -21,10 +23,9 @@ Reviewed on December 22, 2026 for OpenBeat Studio 0.2.0. This guide groups the p
 
 ## Work still open
 
-- **Source separation.** [BandLab describes its upgraded Splitter](https://www.bandlab.com/membership) for extracting instruments from a mixed recording. OpenBeat exports aligned stems from tracks already in a project. Separating a commercial stereo mix would need a separate processing engine and evaluation on licensed material.
 - **Instruments and sounds.** The [plan comparison](https://blog.bandlab.com/bandlab-membership/) covers advanced instruments, beats, samples and desktop DAW entitlements. OpenBeat ships original synthesis and patterns. A larger original library, sampler, guitar amp modeling, external plug-ins and additional instrument controls remain open.
 - **Artist and platform services.** [BandLab’s membership FAQ](https://help.bandlab.com/hc/en-us/articles/20758981227033-BandLab-Membership-FAQ) and [plan guide](https://blog.bandlab.com/bandlab-membership/) describe distribution, opportunity submissions, profile verification, multiple photos, promotion credits, support, subscription benefits and bundled desktop products. These depend on service operators, rights agreements or a hosted community. OpenBeat runs without ads, accounts or usage credits. It offers no distribution contracts, paid promotion, platform verification or access to third-party accounts.
-- **More recording and mixing work.** Live tuned monitoring, robust denoising, flexible effect order, automation and physical-device timing tests are still on the [roadmap](../ROADMAP.md).
+- **More recording and mixing work.** Robust denoising, flexible effect order, automation and physical-device timing tests are still on the [roadmap](../ROADMAP.md).
 
 ## Test the built-in practice melody
 

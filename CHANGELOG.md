@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — Live Tune, AI Stems and performance
+
+- Hear pitch correction during mic setup, count-in and recording. Keep the original take by default or save the tuned voice.
+- Split a mix into vocals and instrumental or vocals, drums, bass and other. Preview, choose stems, download WAVs in a ZIP or add aligned tracks. The SCNet model and runtime ship with the app.
+- Play keys and pads with touch, computer keys or a Web MIDI controller. Capture velocity and set swing. Try four new grooves in Loop builder.
+- Import type 0 and 1 MIDI files and export the instrument arrangement as a type 1 file.
+
+Save your project and close all studio tabs before reopening the updated app. For offline use, let the larger first download finish or get the new standalone file. See [setup and limitations](README.md).
+
 ## 0.2.0 — Recording, vocal tuning and mastering
 
 - Choose your input, count in, estimate latency and record into a timed section.

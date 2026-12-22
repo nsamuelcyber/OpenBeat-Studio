@@ -6,7 +6,36 @@ Make a beat, record a take and export a stereo mix in your browser. OpenBeat Stu
 
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
-## New in 0.2.0
+## New in 0.3.0
+
+### Hear your tuned voice while recording
+
+1. Plug in wired headphones and start at low volume to avoid feedback. Choose **Live Tune** in the transport or project title menu.
+2. Choose a key and scale, or start with **Chromatic**. Select **Test mic** and sing. Adjust correction and retune time. Lower times snap to the target faster.
+3. **Original voice** lets you hear tuning while keeping the original recording. Choose **Tuned voice** to save the effect. The headphone slider only changes monitoring volume.
+4. Choose **Enable for recording**, then press **R** or the red record button. Use the headphone control to mute monitoring. Reopen Live Tune to turn it off.
+
+Live Tune starts off each session. The processor adds about 22 ms of delay plus browser and audio device latency. Bluetooth can add more. The best input is one clear voice.
+
+![Live Tune key, correction speed, headphone level and recording options](docs/live-tune.png)
+
+### Separate a mixed recording
+
+Open **AI Stems** and choose an audio file, a selected audio clip, or **First 4 bars of mix** to try the demo. Pick vocals and instrumental or vocals, drums, bass and other. Click **Separate audio**, listen to each part, tick the ones to keep and choose **Add tracks** or **Download ZIP**.
+
+The model runs locally. Start with a short clip on desktop. Longer music needs more memory and Fine mode takes longer. Expect some instrument bleed. Adding separated tracks mutes the selected source clip. Double-click the original clip to unmute it or undo to restore the previous arrangement. Demo mix stems start muted to prevent doubling.
+
+![AI Stems results with previews and WAV export](docs/stems.png)
+
+### Play and record MIDI
+
+Open **Add track → Perform**. Choose an instrument, set the octave, velocity and swing, or use **Connect MIDI** in a browser with Web MIDI. Select **Capture**, then play the on-screen keyboard, drum pads, labeled computer keys or controller. **Add take** places a new editable part at the playhead. Capture starts at the first note. The panel previews short sounds and records held note lengths. It pauses arrangement playback.
+
+Use **Add track → Import MIDI** for beat-based type 0 or 1 files. An empty project adopts the first tempo. Existing projects keep their tempo. Notes snap to sixteenths and map to the built-in instruments and five drum voices. **Project title → Export MIDI** includes instrument patterns with repetitions, velocity and swing. Track mute and solo affect playback. Muted clips, audio recordings and effects are excluded from the MIDI file.
+
+![Perform panel with keyboard and take capture](docs/perform.png)
+
+## More studio tools
 
 **Try vocal correction in under a minute.** With the demo song open, choose **Vocal Tune → Try a synthesized melody**. Choose **Hard tune**, **A** and **Minor**, then compare **Original** with **Preview**. Click any note on the graph to fine-tune it or choose **Piano roll** to turn your melody into playable notes. For your own voice, record or import a solo vocal and select its clip first.
 
@@ -41,13 +70,13 @@ Click the project title to rename the song, start a new project, open a saved fi
 ## Install for free
 
 - **Web app** — Open the [studio](https://nsamuelcyber.github.io/OpenBeat-Studio/). If your browser offers installation, use its install control or **Install OpenBeat Studio** in the project menu. Let the first load finish online before going offline.
-- **Standalone** — Download [OpenBeat-Studio.html](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html) and open it in a desktop browser. The file contains the app, fonts and instruments. Keep your project files separately. If microphone access is unavailable in a local file, use the HTTPS version.
+- **Standalone** — Download [OpenBeat-Studio.html](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html) and open it in a desktop browser. The file contains the app, fonts, instruments, AI model and processing runtime. Keep your project files separately. If microphone or MIDI access is unavailable in a local file, use the HTTPS version.
 
 The app keeps the latest autosave and up to six recovery snapshots in browser storage when available. Snapshots are local to this browser and shared across songs. Clearing site data can erase them. Save a project file before switching devices or processing a take you want to preserve. Recording requires microphone permission. The studio does not upload your projects, recordings or exports to GitHub.
 
 ## Current scope
 
-Version 0.2.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. The stem ZIP includes all nonempty tracks, even muted ones, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.3.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
 Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome is the primary tested browser. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 
@@ -68,10 +97,14 @@ Open the local address Vite prints. To run the tests and build both offline vers
 npm test
 npm run build
 npm run test:browser
+npm run test:live
+npm run test:stems
 ```
 
 The build creates a static site in `dist/` and a portable `OpenBeat-Studio.html`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the source layout, testing and release workflow.
 
 ## License
 
-OpenBeat Studio is distributed under [GNU AGPL version 3](LICENSE). The project includes original synthesized sounds and a demo arrangement. The build includes the applicable notices for [Lucide](https://github.com/lucide-icons/lucide), [Inter](https://github.com/rsms/inter) and [fflate](https://github.com/101arrowz/fflate). OpenBeat Studio is an independent project.
+OpenBeat Studio is distributed under [GNU AGPL version 3](LICENSE). The original [pattern library](src/loops.js), [demo arrangement](src/song.js) and [instrument synthesis](src/audio.js) ship as source under the same license. The instruments generate their sound in the app. No external sample packs are needed.
+
+AI Stems uses the [SCNet int8 model](https://huggingface.co/audiojs/scnet), audiojs and ONNX Runtime Web. See [third-party notices](notices/). Both builds include the applicable notices for those components, midi-file, [Lucide](https://github.com/lucide-icons/lucide), [Inter](https://github.com/rsms/inter) and [fflate](https://github.com/101arrowz/fflate). OpenBeat Studio is an independent project.
