@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+*.log
+*.wav
+*.mp3
+*.webm
+*.ogg
+*.flac
+*.m4a
+*.wnest
+.local/
+.DS_Store
+Thumbs.db
