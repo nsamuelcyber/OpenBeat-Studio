@@ -1,10 +1,14 @@
-import { preview } from "vite";
+import { preview, createServer } from "vite";
 import { chromium } from "playwright-core";
 import { readFile, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { unzipSync } from "fflate";
 import assert from "node:assert/strict";
-const server = await preview({ preview: { host: "127.0.0.1", port: 5196 } });
+const dev = process.argv.includes("--dev");
+const server = dev
+  ? await createServer({ server: { host: "127.0.0.1", port: 5198 } })
+  : await preview({ preview: { host: "127.0.0.1", port: 5196 } });
+if (dev) await server.listen();
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
 });
@@ -23,11 +27,11 @@ try {
       : server.resolvedUrls.local[0];
   await page.goto(url);
   await page.waitForSelector(".clip");
-  if (!portable)
+  if (!portable && !dev)
     await page.waitForFunction(
       () => navigator.serviceWorker.controller?.state === "activated",
     );
-  await page.context().setOffline(true);
+  if (!dev) await page.context().setOffline(true);
   await page.click(".tools [data-do=separate]");
   await page.click("#mixDemo");
   if (portable) await page.selectOption("#layout", "pair");
@@ -44,7 +48,9 @@ try {
     await page.textContent("#job"),
     (Date.now() - start) / 1000 + " s",
   );
-  await page.screenshot({ path: "test-results/stems.png" });
+  await page.screenshot({
+    path: portable ? "test-results/stems-pair.png" : "test-results/stems.png",
+  });
   const count = portable ? 2 : 4;
   assert.equal(await page.locator(".stemrow").count(), count);
   const file = page.waitForEvent("download");
@@ -72,9 +78,7 @@ try {
   );
   await page.click("[data-do=undo]");
   assert.equal(await page.locator(".lane").count(), 5);
-  console.log(
-    "Verified offline stem extraction, WAV contents, import and undo",
-  );
+  console.log("Verified stem extraction, WAV contents, import and undo");
 } finally {
   await browser.close();
   await server.close();

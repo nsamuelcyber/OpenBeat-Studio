@@ -7,7 +7,7 @@
     "dev": "vite",
     "start": "vite",
     "build": "vite build --base=./ && node scripts/package.mjs",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "test:browser": "node scripts/smoke.mjs --portable",
     "test:stems": "node scripts/stem-test.mjs && node scripts/stem-test.mjs --portable",
     "test:live": "node scripts/live-test.mjs && node scripts/live-test.mjs --portable"

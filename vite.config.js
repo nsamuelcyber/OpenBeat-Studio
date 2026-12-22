@@ -3,6 +3,15 @@ import { createReadStream } from "node:fs";
 
 // Use the single-thread WASM runtime on static hosts without cross-origin isolation.
 export default defineConfig({
+  // Discover inline worker dependencies before opening a project. A late
+  // Vite re-optimization reloads the page during the first separation.
+  optimizeDeps: {
+    include: [
+      "@audio/neural-runtime",
+      "@audio/neural-separate",
+      "onnxruntime-web/wasm",
+    ],
+  },
   resolve: {
     alias: [
       {
@@ -29,4 +38,3 @@ export default defineConfig({
     },
   ],
 });
-
