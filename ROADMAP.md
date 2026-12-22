@@ -11,26 +11,34 @@
 - [x] Save editable projects, restore the last session and export stereo WAV
 - [x] Offer a free offline app, downloadable build and public source
 
+## 0.2.0 — Recording, editing and vocal production
+
+- [x] Count-in, input selection, manual and click-based latency calibration, timed punch-in recording
+- [x] Fade handles, clip gain, overlap crossfades and manual time stretching
+- [x] Per-track WAV exports, ZIP stems and local project recovery history
+- [x] Offline pitch correction, key suggestion, scales, individual note offsets, harmonies and basic cleanup
+- [x] Monophonic audio transcription to a MIDI download or editable piano track
+- [x] Loop builder, variations and instrument clip extensions
+- [x] Automatic level and pan suggestions, parametric mid EQ, shelves, compressor, reverb and effect presets
+- [x] Mastering previews, intensity and basic three-band reference matching
+
+See the [feature comparison](docs/FEATURES.md) for current limits and open work.
+
 ## Proposed next milestones
-
-### Recording and editing
-
-- [ ] Count-in, input selection, latency calibration and punch-in recording
-- [ ] Fade handles, clip gain, crossfades and audio time stretching
-- [ ] Per-track WAV stems and project recovery history
 
 ### Instruments and performance
 
-- [ ] MIDI device input, MIDI import and export, velocity and swing
+- [ ] MIDI device input, MIDI file import, full song MIDI export, velocity and swing
 - [ ] Playable on-screen keyboard and drum pads
 - [ ] Pattern library with original sounds and documented licenses
 - [ ] Additional time signatures and tempo automation
 
 ### Mixing and mastering
 
-- [ ] Parametric EQ, compressor, reverb and effect presets
-- [ ] Automation lanes and plugin support
-- [ ] Loudness metering and mastering previews
+- [ ] Live pitch-corrected monitoring and improved noise and reverb removal
+- [ ] Source separation from mixed audio
+- [ ] Automation lanes, flexible effect chains and plugin support
+- [ ] Loudness and true-peak metering
 
 ### Sharing and collaboration
 

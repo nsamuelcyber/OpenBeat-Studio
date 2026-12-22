@@ -8,6 +8,9 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | --- | --- |
 | `src/song.js` | Song data, demo patterns, validation and clip operations |
 | `src/audio.js` | Synthesis, scheduling, effects, mixing and WAV encoding |
+| `src/voice.js`, `src/voice-worker.js` and `src/tune-panel.js` | Pitch tracking, pitch shifting, time stretching and melody transcription |
+| `src/mix.js` and `src/mix-panel.js` | Signal processing, mix balancing, EQ and mastering |
+| `src/recording.js`, `src/edit.js`, `src/exports.js` and `src/loops.js` | Recording setup, clip envelopes, stem packaging and backing parts |
 | `src/main.js` | Transport, editing, recording, undo and project storage |
 | `src/view.js` and `src/style.css` | Timeline, waveform drawing, editors and layout |
 | `scripts/package.mjs` and `scripts/worker.js` | Portable and installable builds |
