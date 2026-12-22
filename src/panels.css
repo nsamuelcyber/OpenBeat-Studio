@@ -1,3 +1,95 @@
+.playSurface {
+  display: flex;
+  position: relative;
+  gap: 3px;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  padding: 0 0 4px;
+  background: #111217;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.playSurface button {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #f2f3f7;
+  color: #32343d;
+  height: 175px;
+  padding: 0 0 13px;
+  gap: 6px;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px #92949e;
+  font-size: 12px;
+}
+.playSurface span {
+  font-size: 11px;
+  opacity: 0.65;
+}
+.playSurface button.sharp {
+  position: absolute;
+  z-index: 1;
+  transform: translateX(-50%);
+  width: 8%;
+  height: 100px;
+  background: linear-gradient(#101115, #303138);
+  color: white;
+  box-shadow:
+    0 4px #09090c,
+    0 7px 9px #16181e66;
+}
+.playSurface.pads {
+  gap: 7px;
+  background: none;
+}
+.playSurface.pads button {
+  background: #473437;
+  color: #ffb2a7;
+  height: 112px;
+  border-radius: 9px;
+  justify-content: center;
+  box-shadow: 0 4px #9e5650;
+}
+.playSurface button.pressed {
+  background: #c4fa82;
+  color: #192113;
+  box-shadow: 0 2px #76984b;
+}
+.takeRow {
+  border-top: 1px solid #414249;
+  margin-top: 18px;
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.takeRow .panelbuttons {
+  margin: 0;
+}
+.takeRow #armTake {
+  color: #ff9686;
+}
+.takeRow span,
+#devices {
+  font-size: 12px;
+  color: #c4c6ce;
+}
+@media (max-width: 500px) {
+  .playSurface.pads button,
+  .playSurface button.sharp {
+    font-size: 10px;
+  }
+  .playSurface button {
+    height: 148px;
+  }
+  .playSurface button.sharp {
+    height: 87px;
+  }
+}
 .monitor-display {
   display: flex;
   align-items: center;

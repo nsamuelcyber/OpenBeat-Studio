@@ -2,6 +2,8 @@ import "./style.css";
 import "./panels.css";
 import { live, livePanel, monitor, pitchText } from "./live";
 import { separator } from "./separate";
+import { perform } from "./performance";
+import { readMidi, writeMidi } from "./midi";
 import { styles, loopTracks, variation } from "./loops";
 import { field, panel } from "./panels";
 import { names } from "./voice";
@@ -588,6 +590,16 @@ function options(t, c) {
       btn("delete", "Trash2", "Delete", "Delete clip"),
   );
 }
+function insertParts(rows, bpm) {
+  change(() => {
+    if (!p.tracks.length && bpm) p.bpm = bpm;
+    p.tracks.push(...rows);
+    select(rows[0]);
+    u.tab = "editor";
+    u.closed = false;
+  });
+  $("main").scrollTop = $("main").scrollHeight;
+}
 function stepEdit(n, i) {
   const t = current(),
     c = selected(),
@@ -597,6 +609,7 @@ function stepEdit(n, i) {
     if (drum) {
       const row = c.pattern[n],
         k = row.indexOf(i);
+      if (c.velocities) delete c.velocities[n + "-" + i];
       if (k === -1) {
         row.push(i);
         added = true;
@@ -667,6 +680,7 @@ async function act(id, el) {
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
           btn("live", "Headphones", "Live Tune", "Live Tune") +
           btn("separate", "AudioLines", "AI Stems", "AI Stems") +
+          btn("midiExport", "Download", "Export MIDI", "Export MIDI (.mid)") +
           btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
           btn("mastering", "SlidersVertical", "Mastering", "Mastering") +
           btn(
@@ -745,6 +759,25 @@ async function act(id, el) {
       if (t && c && t.type !== "audio")
         change(() => select(t, variation(t, c, id === "extend")));
       break;
+    case "midiImport":
+      $("#midiFile").click();
+      break;
+    case "midiExport":
+      try {
+        download(new Blob([writeMidi(p)], { type: "audio/midi" }), ".mid");
+      } catch (error) {
+        notice(error.message);
+      }
+      break;
+    case "perform":
+      stop(false);
+      draw();
+      perform(audio(), p, t, snap(pos / stepTime(p)), insertParts, (swing) =>
+        change(() => {
+          t.swing = swing;
+        }),
+      );
+      break;
     case "loops": {
       stop(false);
       draw();
@@ -788,13 +821,7 @@ async function act(id, el) {
           parts,
           snap(pos / stepTime(p)),
         );
-        change(() => {
-          p.tracks.push(...rows);
-          select(rows[0]);
-          u.tab = "editor";
-          u.closed = false;
-        });
-        $("main").scrollTop = $("main").scrollHeight;
+        insertParts(rows);
         box.close();
       };
       break;
@@ -1040,6 +1067,8 @@ async function act(id, el) {
       modal(
         "Add track",
         btn("loops", "Grid2X2", "Loop builder", "Loop builder", "on") +
+          btn("perform", "Piano", "Perform", "Perform · Keys & pads") +
+          btn("midiImport", "FolderOpen", "Import MIDI", "Import MIDI") +
           Object.entries(instruments)
             .map(([k, [label, color, ic]]) =>
               btn(
@@ -1170,6 +1199,7 @@ async function act(id, el) {
       break;
     case "random":
       change(() => {
+        delete c.velocities;
         c.pattern = c.pattern.map((_, k) =>
           Array.from({ length: 16 }, (_, i) => i).filter(
             (i) => Math.random() < [0.28, 0.14, 0.55, 0.1, 0.12][k],
@@ -1179,9 +1209,10 @@ async function act(id, el) {
       });
       break;
     case "clear":
-      change(
-        () => (c.pattern = t.type === "drums" ? [[], [], [], [], []] : []),
-      );
+      change(() => {
+        delete c.velocities;
+        c.pattern = t.type === "drums" ? [[], [], [], [], []] : [];
+      });
       break;
   }
 }
@@ -1390,6 +1421,23 @@ window.ondrop = (e) => {
   e.preventDefault();
   if (!recorder && !requesting && !document.querySelector("dialog[open]"))
     importFiles([...e.dataTransfer.files]);
+};
+$("#midiFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const { rows, bpm } = readMidi(
+      new Uint8Array(await file.arrayBuffer()),
+      snap(pos / stepTime(p)),
+    );
+    insertParts(rows, bpm);
+    notice(
+      "Imported " + rows.length + " MIDI part" + (rows.length === 1 ? "" : "s"),
+    );
+  } catch (error) {
+    notice(error.message || "Unable to read MIDI file.");
+  }
 };
 window.onkeydown = (e) => {
   if (

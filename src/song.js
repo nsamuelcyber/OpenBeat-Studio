@@ -12,6 +12,7 @@ export const instruments = {
 export const uid = () => crypto.randomUUID();
 export const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 export const stepTime = (p) => 15 / p.bpm;
+export const swung = (t, s) => s + (s % 2 === 1 ? (t.swing ?? 0) / 100 : 0);
 export const end = (p) =>
   Math.max(
     16,
@@ -192,6 +193,7 @@ export function validate(p) {
       !/^#[a-fA-F0-9]{6}$/.test(t.color) ||
       !between(t.volume, 0, 1) ||
       !between(t.pan, -1, 1) ||
+      !between(t.swing ?? 0, 0, 65) ||
       !between(t.filter, 200, 20000) ||
       !between(t.drive, 0, 1) ||
       !between(t.echo, 0, 1) ||
@@ -219,13 +221,20 @@ export function validate(p) {
         !Array.isArray(c.pattern) ||
         (t.type === "drums"
           ? c.pattern.length !== 5 ||
+            Object.values(c.velocities ?? {}).some(
+              (v) => !Number.isInteger(v) || !between(v, 1, 127),
+            ) ||
             c.pattern.some(
               (row) =>
                 !row.every((s) => Number.isInteger(s) && between(s, 0, 15)),
             )
           : c.pattern.some(
-              ([s, n, l]) =>
-                !between(s, 0, 63) || !between(n, 0, 127) || !between(l, 1, 64),
+              ([s, n, l, v = 100]) =>
+                !Number.isInteger(v) ||
+                !between(v, 1, 127) ||
+                !between(s, 0, 63) ||
+                !between(n, 0, 127) ||
+                !between(l, 1, 64),
             ))
       )
         throw Error("Invalid pattern");

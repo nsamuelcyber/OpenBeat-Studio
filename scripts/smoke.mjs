@@ -145,6 +145,52 @@ try {
   await click("go-new");
   assert.equal(await count(".clip"), 0);
   await click("add");
+  await click("perform");
+  await page.selectOption("#instrument", "drums");
+  await page.keyboard.press("1");
+  await page.selectOption("#instrument", "keys");
+  await page.click("#armTake");
+  await page.keyboard.down("a");
+  await page.keyboard.down("e");
+  await page.screenshot({ path: "test-results/perform.png" });
+  await page.keyboard.up("a");
+  await page.keyboard.up("e");
+  await page.evaluate(() => {
+    const input = { state: "connected", id: "test" };
+    Object.defineProperty(navigator, "requestMIDIAccess", {
+      value: async () => ({ inputs: new Map([["test", input]]) }),
+    });
+    window.sendMidi = (data) => input.onmidimessage({ data });
+  });
+  await page.click("#connectMidi");
+  await page.evaluate(() => {
+    window.sendMidi([0x90, 67, 81]);
+    window.sendMidi([0x80, 67, 0]);
+  });
+  await page.click("#addTake");
+  assert.equal(await count(".lane"), 1);
+  await click("project");
+  const part = await download("midiExport");
+  assert.equal(part.toString("ascii", 0, 4), "MThd");
+  await click("add");
+  await click("midiImport");
+  await page.setInputFiles("#midiFile", {
+    name: "phrase.mid",
+    mimeType: "audio/midi",
+    buffer: part,
+  });
+  await page.waitForSelector(".lane:nth-of-type(2), .lane ~ .lane");
+  const recorded = JSON.parse(await download("save"));
+  assert.equal(recorded.tracks[0].clips[0].pattern.length, 3);
+  assert.equal(recorded.tracks[0].clips[0].pattern[2][3], 81);
+  assert.deepEqual(
+    recorded.tracks[1].clips[0].pattern,
+    recorded.tracks[0].clips[0].pattern,
+  );
+  await click("undo");
+  await click("undo");
+  assert.equal(await count(".clip"), 0);
+  await click("add");
   await click("loops");
   await page.click("#createLoops");
   assert.equal(await count(".lane"), 3);
@@ -237,6 +283,16 @@ try {
   await mobile.screenshot({ path: "test-results/mobile.png" });
   await mobile.tap("[data-do=play]");
   await mobile.tap("[data-do=stop]");
+  await mobile.tap("[data-do=add]");
+  await mobile.tap("[data-do=perform]");
+  await mobile.selectOption("#instrument", "drums");
+  await mobile.tap("#armTake");
+  await mobile.tap('[data-tone="36"]');
+  await mobile.tap("#addTake");
+  assert.equal(await mobile.locator(".lane").count(), 6);
+  console.log(
+    "Verified keyboard, simulated MIDI input, MIDI round-trip and touch pads",
+  );
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.context().setOffline(true);
   await page.reload();

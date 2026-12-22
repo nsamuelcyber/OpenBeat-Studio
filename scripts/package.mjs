@@ -31,6 +31,7 @@ const licenses = (
       "LICENSE",
       "node_modules/lucide/LICENSE",
       "node_modules/fflate/LICENSE",
+      "node_modules/midi-file/LICENSE.md",
       "notices/SCNet.txt",
       "notices/audiojs.txt",
       "node_modules/@audio/neural-separate/NOTICE",

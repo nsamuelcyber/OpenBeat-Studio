@@ -1,5 +1,5 @@
 import { rack } from "./mix.js";
-import { audible, end, stepTime, clamp, envelope } from "./song.js";
+import { audible, end, stepTime, clamp, envelope, swung } from "./song.js";
 const rate = 44100,
   tau = 2 * Math.PI;
 const { sin, exp, min, tanh } = Math;
@@ -53,10 +53,10 @@ function drum(row, kit) {
   sounds.set(key, a);
   return a;
 }
-function stamp(a, data, i) {
-  for (let j = 0; j < data.length; j++) a[(i + j) % a.length] += data[j];
+function stamp(a, data, i, gain) {
+  for (let j = 0; j < data.length; j++) a[(i + j) % a.length] += data[j] * gain;
 }
-function tone(a, start, n, duration, type) {
+function tone(a, start, n, duration, type, gain = 1) {
   const hz = 440 * 2 ** ((n - 69) / 12);
   const len = Math.ceil(duration * rate);
   for (let i = 0; i < len; i++) {
@@ -79,6 +79,7 @@ function tone(a, start, n, duration, type) {
       v = 0.053 * (sin(phase) + sin(phase * 0.994) + sin(phase * 2.008));
     a[(start + i) % a.length] +=
       v *
+      gain *
       min(
         1,
         i / (type === "pad" ? 14500 : 290),
@@ -88,7 +89,14 @@ function tone(a, start, n, duration, type) {
 }
 export function bufferFor(t, c, bpm) {
   if (t.type === "audio") return samples.get(c.asset);
-  const key = JSON.stringify([t.type, t.kit, c.pattern, bpm]);
+  const key = JSON.stringify([
+    t.type,
+    t.kit,
+    c.pattern,
+    bpm,
+    t.swing,
+    c.velocities,
+  ]);
   if (sounds.has(key)) return sounds.get(key);
   const unit = 15 / bpm,
     drums = t.type === "drums";
@@ -101,12 +109,26 @@ export function bufferFor(t, c, bpm) {
   if (drums)
     c.pattern.forEach((steps, row) =>
       steps.forEach((s) =>
-        stamp(a, drum(row, t.kit), Math.round(rate * unit * s)),
+        stamp(
+          a,
+          drum(row, t.kit),
+          Math.round(rate * unit * swung(t, s)),
+          (c.velocities?.[row + "-" + s] ?? 100) / 100,
+        ),
       ),
     );
   else
-    for (let [s, n, l] of c.pattern)
-      tone(a, Math.round(rate * unit * s), n, unit * l, t.type);
+    for (let [s, n, l, v = 100] of c.pattern) {
+      const onset = swung(t, s);
+      tone(
+        a,
+        Math.round(rate * unit * onset),
+        n,
+        unit * (l + s - onset),
+        t.type,
+        v / 100,
+      );
+    }
   if (sounds.size > 64) sounds.clear();
   sounds.set(key, b);
   return b;

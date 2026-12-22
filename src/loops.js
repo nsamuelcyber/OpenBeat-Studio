@@ -1,5 +1,27 @@
 import { track, clip, uid } from "./song.js";
 const grooves = {
+  "Garage shuffle": [
+    [0, 7, 10],
+    [4, 12],
+    [0, 3, 6, 8, 11, 14, 15],
+    [2, 9],
+    [5, 12],
+  ],
+  "Disco pulse": [
+    [0, 4, 8, 12],
+    [4, 11, 12],
+    [0, 3, 4, 7, 8, 11, 12, 15],
+    [2, 6, 10, 14],
+    [4, 12],
+  ],
+  "Dusty soul": [
+    [0, 3, 9, 10],
+    [4, 12],
+    [0, 2, 5, 6, 8, 10, 13, 14],
+    [15],
+    [12],
+  ],
+  Minimal: [[0, 4, 8, 12], [12], [3, 7, 11, 15], [6, 14], [4]],
   "Late night": [
     [0, 6, 10, 14],
     [4, 12],
@@ -46,6 +68,7 @@ export function loopTracks(style, root, scale, parts, at) {
       c = clip(type, at, 0, 64, style + " · " + t.name);
     t.clips = [c];
     if (type === "drums") {
+      if (style === "Garage shuffle" || style === "Dusty soul") t.swing = 28;
       t.kit = style === "House" ? 2 : style === "Late night" ? 1 : 0;
       c.pattern = structuredClone(grooves[style]);
       return t;
