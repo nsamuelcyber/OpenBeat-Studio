@@ -1,5 +1,6 @@
 // Launch only the locally built app, with an isolated profile and fake devices.
 import { _electron } from "playwright-core";
+import { createShareServer, newKey } from "../server/server.mjs";
 import { mkdtemp, readFile, stat } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import assert from "node:assert/strict";
@@ -58,9 +59,30 @@ try {
     version,
   );
   assert.equal(await page.evaluate(() => typeof window.require), "undefined");
+  const hostKey = newKey();
+  const server = createShareServer({ hostKey });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await page.click("header [data-do=share]");
+    await page.fill(
+      ".sharing [name=server]",
+      "http://127.0.0.1:" + server.address().port,
+    );
+    await page.fill(".sharing [name=key]", hostKey);
+    await page.fill(".sharing [name=name]", "Desktop");
+    await page.click(".sharing [data-action=create]");
+    await page.waitForSelector(".share-link input");
+    await page.keyboard.press("Escape");
+    console.log("Verified desktop sharing on loopback");
+  } finally {
+    server.close();
+  }
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForSelector(".clip");
+  await page.click("header [data-do=share]");
+  await page.waitForSelector(".sharing [data-action=create]");
+  await page.keyboard.press("Escape");
   await page.click("header [data-do=downloadApp]");
   assert.equal(
     await page.locator(".pcDownload").getAttribute("href"),

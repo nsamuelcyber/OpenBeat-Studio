@@ -16,7 +16,7 @@ assert.ok(
     editor.includes('id="inference.wasm"'),
 );
 const policy =
-  "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self' data: blob:; worker-src blob: data:; media-src blob: data:; base-uri 'none'; object-src 'none'";
+  "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self' data: blob: https: http://127.0.0.1:* http://localhost:*; worker-src blob: data:; media-src blob: data:; base-uri 'none'; object-src 'none'";
 await writeFile(
   "staging/studio.html",
   editor.replace(

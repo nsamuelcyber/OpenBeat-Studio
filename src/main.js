@@ -10,6 +10,7 @@ import {
 import { timingPanel } from "./timing-panel";
 import { mountLanes } from "./automation-view";
 import "./panels.css";
+import { sharingPanel } from "./sharing";
 import { live, livePanel, monitor, pitchText } from "./live";
 import { separator } from "./separate";
 import { cleanupPanel } from "./cleanup-panel";
@@ -67,6 +68,7 @@ const u = {
   duration: 1,
   loop: true,
 };
+let room = null;
 let p = project(),
   ctx,
   graph,
@@ -181,6 +183,7 @@ function select(t, c = t?.clips[0]) {
 }
 function snapshot() {
   return {
+    connection: room?.workspace,
     p: { ...p, tracks: structuredClone(p.tracks), assets: { ...p.assets } },
     t: u.t,
     c: u.c,
@@ -211,6 +214,7 @@ function history(from, to) {
   to.push(snapshot());
   const item = from.pop();
   pos = clock(item.p).seconds(clock(p).step(pos));
+  if (room?.workspace !== item.connection) room = null;
   p = item.p;
   u.t = item.t;
   u.c = item.c;
@@ -258,12 +262,13 @@ function ask(title, value, apply) {
     }
   };
 }
-function replace(next) {
+function replace(next, connection = null) {
   if (recorder) return;
   backup(snapshot().p);
   stop();
   remember();
   p = next;
+  room = connection;
   select(p.tracks[0]);
   u.tab = "editor";
   u.zoom = defaultZoom();
@@ -288,6 +293,7 @@ function draw() {
   u.liveActive = !!activeMonitor;
   u.monitorMuted = monitorMuted;
   app.classList.toggle("closed", !!u.closed);
+  u.shared = !!room;
   app.innerHTML = shell(p, u);
   if (recorder || requesting) {
     for (const el of app.querySelectorAll(
@@ -726,6 +732,26 @@ async function act(id, el) {
     return notice("Finish the recording first");
   if (id.startsWith("add-")) return addTrack(id.slice(4));
   switch (id) {
+    case "share":
+      stop(false);
+      draw();
+      return sharingPanel({
+        project: p,
+        position: pos,
+        session: room,
+        incoming: el?.incoming,
+        attach: (next) => {
+          room = next;
+          draw();
+        },
+        open: async (next, connection) => {
+          validate(next);
+          await loadAssets(audio(), next);
+          replace(next, connection);
+        },
+        save,
+        seek: (seconds) => seek(clock(p).step(seconds)),
+      });
     case "project":
       modal(
         p.title,
@@ -733,6 +759,7 @@ async function act(id, el) {
           btn("new", "FilePlus2", "New", "New project") +
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
+          btn("share", "Share2", "Share & collaborate", "Share & collaborate") +
           btn(
             "downloadApp",
             "FileDown",
@@ -1678,5 +1705,10 @@ async function boot() {
   }
   initialize();
   frame();
+  if (/^#(join|remix)=/.test(location.hash)) {
+    const incoming = location.href;
+    window.history.replaceState(null, "", location.pathname);
+    act("share", { incoming });
+  }
 }
 boot();

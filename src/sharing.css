@@ -1,0 +1,129 @@
+header .share-open {
+  color: var(--lime);
+}
+@media (max-width: 1150px) {
+  header .share-open span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  header .share-open {
+    display: none;
+  }
+}
+.sharing .share-tabs,
+.sharing .share-actions,
+.sharing .share-heading,
+.sharing .share-row,
+.sharing .share-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sharing .share-tabs {
+  border-bottom: 1px solid #414249;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.sharing .share-tabs button {
+  border-radius: 6px 6px 0 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 10px;
+  height: 38px;
+  color: #b9bbc6;
+}
+.sharing .share-tabs .current {
+  border-color: var(--lime);
+  color: var(--lime);
+  background: #bfff650c;
+}
+.sharing h3 {
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+.sharing .share-body {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sharing .share-heading {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.sharing .share-heading span {
+  color: #bdb4ff;
+  font-weight: 600;
+}
+.sharing .primary {
+  margin: 0;
+}
+.sharing .share-actions,
+.sharing .share-link {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.sharing .share-actions label,
+.sharing .share-link label {
+  flex: 1 1 220px;
+}
+.sharing .share-link:empty,
+.sharing .share-status:empty {
+  display: none;
+}
+.sharing .share-link {
+  border-top: 1px solid #414249;
+  padding-top: 16px;
+  margin: 16px 0 0;
+}
+.sharing input[type="password"] {
+  height: 34px;
+  margin-top: 7px;
+  padding: 0 8px;
+  color: white;
+}
+.sharing .share-link label,
+.sharing a,
+.sharing .share-status {
+  color: var(--lime);
+}
+.sharing .share-status {
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.sharing .share-row {
+  background: #18191d;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 7px 0;
+  flex-wrap: wrap;
+}
+.sharing .share-row > div {
+  flex: 1 1 160px;
+  min-width: 0;
+  user-select: text;
+}
+.sharing .share-row small {
+  margin: 4px 0 0;
+}
+.sharing .share-list {
+  max-height: 32dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.sharing .danger,
+.sharing .problem {
+  color: #ffa89c;
+}
+.sharing hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid #414249;
+}
+.sharing[aria-busy] button,
+.sharing[aria-busy] input {
+  pointer-events: none;
+  opacity: 0.55;
+}

@@ -1,6 +1,7 @@
 import { barSteps, duration } from "./timing";
 import {
   ChartSpline,
+  Share2,
   AudioLines,
   ChevronDown,
   ChevronUp,
@@ -71,6 +72,7 @@ import {
 import { bufferFor } from "./audio";
 const icons = {
   ChartSpline,
+  Share2,
   AudioLines,
   ChevronDown,
   ChevronUp,
@@ -157,6 +159,7 @@ export function shell(p, u) {
  ${sep}${btn("project", null, "Project menu", "<b>" + esc(p.title) + "</b>" + icon("ChevronDown", 14), "project")}
  <span id="status"></span>
  <div class="push"></div>
+ ${btn("share", "Share2", "Share & collaborate", u.shared ? "<span>Shared</span>" : "<span>Share</span>", "share-open")}
  ${btn("downloadApp", "FileDown", desktopVersion ? "OpenBeat Studio updates" : "Download OpenBeat Studio to your PC", desktopVersion ? "Updates" : "Get app", "get-app")}
  ${btn("undo", "Undo2", "Undo (Ctrl+Z)", "", "", u.undo ? "" : "disabled")}${btn("redo", "Redo2", "Redo (Ctrl+Shift+Z)", "", "", u.redo ? "" : "disabled")}
  ${sep}${btn("help", "Keyboard", "Keyboard shortcuts")}${btn("save", "Save", "Save project file (Ctrl+S)", "<span>Save</span>", "save")}
