@@ -367,7 +367,7 @@ export function dock(p, u, t, c) {
     tools =
       btn("split", "Scissors", "Split at playhead", "Split") +
       btn("duplicate", "Copy", "Duplicate clip", "Duplicate");
-    body = `<div class="audioedit"><div class="wave"><canvas></canvas><button class="fade-handle" data-fade="fadeIn" title="Drag fade in" style="left:${100 * (c.fadeIn || 0)}%"></button><button class="fade-handle" data-fade="fadeOut" title="Drag fade out" style="left:${100 * (1 - (c.fadeOut || 0))}%"></button></div><div class="cliptools">${btn("fades", "SlidersHorizontal", "Clip gain and fades", "Gain & fades")}${btn("tune", "Waves", "Tune audio clip", "Vocal Tune")}</div></div>`;
+    body = `<div class="audioedit"><div class="wave"><canvas></canvas><button class="fade-handle" data-fade="fadeIn" title="Drag fade in" style="left:${100 * (c.fadeIn || 0)}%"></button><button class="fade-handle" data-fade="fadeOut" title="Drag fade out" style="left:${100 * (1 - (c.fadeOut || 0))}%"></button></div><div class="cliptools">${btn("fades", "SlidersHorizontal", "Clip gain and fades", "Gain & fades")}${btn("tune", "Waves", "Tune audio clip", "Vocal Tune")}${btn("cleanup", "AudioLines", "Vocal Cleanup", "Vocal Cleanup")}</div></div>`;
   } else {
     tools =
       (drum

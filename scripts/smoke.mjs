@@ -113,6 +113,22 @@ try {
     await page.waitForSelector("#wet:enabled");
     await page.click("#applyVoice");
     await page.waitForSelector('.clip[title*="Tuned"]');
+    await click("cleanup");
+    await page.waitForSelector("#cleanVoice:enabled");
+    await page.click("#dryVoice");
+    await page.click("#removed");
+    await page.selectOption("#profile", "intro");
+    await page.waitForSelector("#cleanVoice:enabled");
+    await page.selectOption("#profile", "auto");
+    await page.click("#cleanVoice");
+    await page.screenshot({ path: "test-results/cleanup.png" });
+    await page.click("#useClean");
+    await page.waitForSelector('.clip[title*="Cleaned"]');
+    await click("undo");
+    assert.equal(await count('.clip[title*="Cleaned"]'), 0);
+    console.log(
+      "Verified vocal cleanup, noise profiles, previews, apply and undo",
+    );
     await click("tune");
     await page.click("#toNotes");
     await page.waitForSelector(".piano .step.hit");

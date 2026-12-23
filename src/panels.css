@@ -1,3 +1,22 @@
+.cleanWave {
+  display: block;
+  width: 100%;
+  height: 92px;
+  border-radius: 9px;
+  background: #15161b;
+  padding: 5px;
+}
+.panel #cleanBar {
+  width: 100%;
+  accent-color: var(--lime);
+}
+.panel button.listening,
+.cliptools [data-do="cleanup"] {
+  color: #82e2cb;
+}
+.panel button.listening {
+  box-shadow: inset 0 0 0 1px #82e2cb;
+}
 .playSurface {
   display: flex;
   position: relative;

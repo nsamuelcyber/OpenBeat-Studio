@@ -2,6 +2,7 @@ import "./style.css";
 import "./panels.css";
 import { live, livePanel, monitor, pitchText } from "./live";
 import { separator } from "./separate";
+import { cleanupPanel } from "./cleanup-panel";
 import { perform } from "./performance";
 import { readMidi, writeMidi } from "./midi";
 import { styles, loopTracks, variation } from "./loops";
@@ -576,7 +577,7 @@ function options(t, c) {
         c.muted ? "Unmute clip" : "Mute clip",
       ) +
       (t.type === "audio"
-        ? ""
+        ? btn("cleanup", "AudioLines", "Vocal Cleanup", "Vocal Cleanup")
         : btn("variation", "Shuffle", "Create variation", "Create variation") +
           btn(
             "extend",
@@ -679,6 +680,7 @@ async function act(id, el) {
           btn("save", "Save", "Save", "Save project file") +
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
           btn("live", "Headphones", "Live Tune", "Live Tune") +
+          btn("cleanup", "AudioLines", "Vocal Cleanup", "Vocal Cleanup") +
           btn("separate", "AudioLines", "AI Stems", "AI Stems") +
           btn("midiExport", "Download", "Export MIDI", "Export MIDI (.mid)") +
           btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
@@ -911,6 +913,39 @@ async function act(id, el) {
       } catch (e) {
         notice(e.message);
       }
+      break;
+    case "cleanup":
+      stop(false);
+      draw();
+      if (t?.type !== "audio" || !c) {
+        modal(
+          "Vocal Cleanup",
+          "<p>Choose a recorded or imported clip to reduce background noise and room reflections.</p>" +
+            btn("import", "Upload", "Import audio", "Import audio") +
+            btn("record", "Mic", "Record microphone", "Record microphone"),
+        );
+        break;
+      }
+      cleanupPanel({
+        ctx: audio(),
+        buffer: bufferFor(t, c),
+        offset: c.offset * stepTime(p),
+        duration: c.length * stepTime(p),
+        title: c.name,
+        volume: p.master,
+        apply: async (blob) => {
+          const { id, data } = await asset(blob);
+          change(() => {
+            p.assets[id] = data;
+            c.asset = id;
+            c.offset = 0;
+            c.length = bufferFor(t, c).duration / stepTime(p);
+            if (!c.name.endsWith(" · Cleaned"))
+              c.name = c.name.slice(0, 240) + " · Cleaned";
+          });
+          notice("Clip cleaned · Undo to restore the original");
+        },
+      });
       break;
     case "practice":
       await importSound(practice(audio()), 0, "Tuning practice");
