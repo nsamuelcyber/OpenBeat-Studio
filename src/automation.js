@@ -3,7 +3,40 @@ export const parameters = {
   pan: ["Pan", -1, 1],
   filter: ["Filter", 200, 20000],
   echo: ["Echo", 0, 1],
+  low: ["Bass EQ", -12, 12],
+  mid: ["Mid EQ", -12, 12],
+  high: ["Treble EQ", -12, 12],
+  reverb: ["Reverb", 0, 70],
 };
+export function manualValue(t, k) {
+  return t[k] ?? t.rack?.[k] ?? 0;
+}
+export function movePoints(points, selected, dx, dy, lo, hi, limit) {
+  let minX = -Infinity,
+    maxX = Infinity,
+    minY = -Infinity,
+    maxY = Infinity;
+  for (const i of selected) {
+    const [s, v] = points[i];
+    const before =
+      i === 0
+        ? 0
+        : points[i - 1][0] + Math.min(0.001, (s - points[i - 1][0]) / 2);
+    const after =
+      i === points.length - 1
+        ? limit
+        : points[i + 1][0] - Math.min(0.001, (points[i + 1][0] - s) / 2);
+    if (!selected.has(i - 1)) minX = Math.max(minX, before - s);
+    if (!selected.has(i + 1)) maxX = Math.min(maxX, after - s);
+    minY = Math.max(lo - v, minY);
+    maxY = Math.min(hi - v, maxY);
+  }
+  dx = Math.max(minX, Math.min(dx, maxX));
+  dy = Math.max(minY, Math.min(dy, maxY));
+  return points.map(([s, v], i) =>
+    selected.has(i) ? [s + dx, Math.max(lo, Math.min(hi, v + dy))] : [s, v],
+  );
+}
 export function validAutomation(lanes) {
   if (lanes === undefined) return true;
   return (
@@ -54,8 +87,10 @@ export function scheduleLanes(row, t, begin, time, map, total) {
   for (const key of Object.keys(parameters)) {
     const points = activeLane(t, key);
     if (!points) continue;
-    const param = row[key];
-    param.setValueAtTime(valueAt(points, map.step(begin)), time);
+    if (!row[key]) continue; // Bypassed processor
+    const param = row[key].param ?? row[key],
+      scale = row[key].scale ?? 1;
+    param.setValueAtTime(valueAt(points, map.step(begin)) * scale, time);
     const anchors = new Map(points);
     for (const [step] of map.points ?? [])
       if (step > points[0][0] && step < points.at(-1)[0])
@@ -65,7 +100,7 @@ export function scheduleLanes(row, t, begin, time, map, total) {
       if (at <= begin) continue;
       const final = Math.min(at, total);
       param.linearRampToValueAtTime(
-        at > total ? valueAt(points, map.step(total)) : v,
+        (at > total ? valueAt(points, map.step(total)) : v) * scale,
         time + (final - begin),
       );
       if (final === total) break;

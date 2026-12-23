@@ -115,7 +115,33 @@ try {
     savedCurve.points.map((a) => a[0]),
     [32, 80, 96],
   );
+  await curve
+    .locator("i")
+    .nth(0)
+    .click({ modifiers: ["Shift"] });
+  await dot.click({ modifiers: ["Shift"] });
+  assert.equal(await count(".curve i.picked"), 2);
   await page.screenshot({ path: "test-results/automation.png" });
+  await dot.hover();
+  await page.mouse.down();
+  const handle = await dot.boundingBox();
+  await page.mouse.move(handle.x + 5 - rect.width / 16, handle.y + 5 - 4, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  const grouped = JSON.parse(await download("save")).tracks[0].automation
+    .volume;
+  assert.deepEqual(
+    grouped.points.map((a) => a[0]),
+    [16, 64, 96],
+  );
+  await click("undo");
+  await page.locator(".groupPoints").first().click();
+  await curve.locator("i").first().click();
+  await dot.click();
+  await page.locator(".clearCurve").first().click();
+  assert.equal(await count(".curve i"), 1);
+  await click("undo");
   await dot.click({ button: "right" });
   assert.equal(await count(".curve i"), 2);
   await click("undo");
@@ -125,6 +151,14 @@ try {
     "false",
   );
   await page.locator(".clearCurve").first().click();
+  for (const key of ["low", "mid", "high", "reverb"]) {
+    await page.locator(".autoRow select").first().selectOption(key);
+    await point(0.25, 0.25);
+    const effect = JSON.parse(await download("save")).tracks[0].automation[key];
+    assert.ok(effect.points.length);
+    await page.locator(".clearCurve").first().click();
+  }
+  await page.locator(".autoRow select").first().selectOption("volume");
   await click("automation");
   console.log("Verified automation editing, drag, save, undo and bypass");
   await click("play");
@@ -164,6 +198,32 @@ try {
   await page.click("#applyRack");
   await click("mastering");
   await page.selectOption("#rackPreset", "Warm tape");
+  await page.click('[data-tab="chain"]');
+  await page.setInputFiles("#effectFile", "examples/Telephone.obfx");
+  await page.waitForSelector('[data-stage="effect"]');
+  await page.click('[data-stage="effect"] [data-action="up"]');
+  await page.click('[data-stage="compress"] [data-action="bypass"]');
+  await page.click("#listen");
+  await page.click("#silence");
+  await page.screenshot({ path: "test-results/chain.png" });
+  await page.click("#applyRack");
+  const configured = JSON.parse(await download("save")).mastering;
+  assert.deepEqual(configured.bypass, ["compress"]);
+  assert.deepEqual(configured.order, [
+    "eq",
+    "compress",
+    "reverb",
+    "effect",
+    "boost",
+  ]);
+  await click("mastering");
+  await page.click('[data-tab="chain"]');
+  assert.equal(
+    await page.locator('[data-stage="effect"] b').textContent(),
+    "Telephone",
+  );
+  await page.click('[data-stage="effect"] [data-action="remove"]');
+  await page.click("#resetOrder");
   await page.click("#applyRack");
   await click("reset");
   await click("cut");
@@ -199,6 +259,13 @@ try {
     await page.waitForSelector("#wet:enabled");
     await page.click("#applyVoice");
     await page.waitForSelector('.clip[title*="Tuned"]');
+    await click("fx");
+    await click("rack");
+    await page.click("#autoVocal");
+    assert.match(await page.textContent("#rackMessage"), /EQ suggested/);
+    await page.click("#applyRack");
+    await click("undo");
+    await click("editor");
     await click("cleanup");
     await page.waitForSelector("#cleanVoice:enabled");
     await page.click("#dryVoice");
@@ -236,6 +303,35 @@ try {
     document.querySelector("#rackMessage").textContent.startsWith("Applied"),
   );
   await page.screenshot({ path: "test-results/mastering.png" });
+  await page.click('[data-tab="levels"]');
+  await page.click("#measure");
+  await page.waitForFunction(
+    () => document.querySelector("#reading-integrated").textContent !== "—",
+    null,
+    { timeout: 90000 },
+  );
+  assert.ok(Number.isFinite(Number(await page.textContent("#reading-peak"))));
+  await page.screenshot({ path: "test-results/loudness.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const tab of ["levels", "chain", "tone"]) {
+    await page.click('[data-tab="' + tab + '"]');
+    assert.ok(
+      await page
+        .locator(".panel[open]")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+      "mobile rack overflow " + tab,
+    );
+    await page.screenshot({ path: "test-results/" + tab + "-mobile.png" });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log(
+    "Mix LUFS, dBTP",
+    await page.textContent("#reading-integrated"),
+    await page.textContent("#reading-peak"),
+  );
+  await page.click('[data-tab="tone"]');
+  await page.selectOption("#rackPreset", "Flat");
+  assert.equal(await page.textContent("#reading-peak"), "—");
   await page.click("#applyRack");
   assert.equal(wav.toString("ascii", 0, 4), "RIFF");
   assert(wav.length > 6500000 && wav.subarray(200, 100000).some((v) => v > 0));
@@ -304,6 +400,9 @@ try {
     window.sendMidi([0x80, 64, 0]);
     window.sendMidi([0xb0, 7, 88]);
     window.sendMidi([0xb0, 10, 127]);
+    window.sendMidi([0xb0, 91, 127]);
+    window.sendMidi([0xb0, 74, 127]);
+    window.sendMidi([0xb0, 94, 127]);
   });
   await page.waitForTimeout(550);
   assert.equal(await count("#sustain.lit"), 1);
@@ -313,6 +412,9 @@ try {
   await page.click("#addTake");
   const dub = JSON.parse(await download("save"));
   assert.equal(dub.tracks.length, 2);
+  assert.equal(dub.tracks[1].automation.reverb.points.at(-1)[1], 70);
+  assert.equal(dub.tracks[1].automation.filter.points.at(-1)[1], 20000);
+  assert.equal(dub.tracks[1].automation.echo.points.at(-1)[1], 1);
   assert.ok(dub.tracks[1].clips[0].pattern[0][2] >= 3);
   assert.equal(dub.tracks[1].automation.pan.points.at(-1)[1], 1);
   assert.equal(dub.tracks[1].automation.volume.points.at(-1)[1], 88 / 127);

@@ -938,7 +938,7 @@ async function act(id, el) {
     case "mastering":
       stop(false);
       draw();
-      rackPanel(audio(), p, id === "rack" ? t : null, change, pos);
+      rackPanel(audio(), p, id === "rack" ? t : null, change, pos, c);
       break;
     case "separate":
       stop(false);
@@ -1271,7 +1271,10 @@ async function act(id, el) {
       u.automation = !u.automation;
       draw();
       if (u.automation)
-        notice("Click to add · Drag to move · Right-click to remove", 4000);
+        notice(
+          "Click to add · Shift-click to group · Drag to move · Right-click to remove",
+          4000,
+        );
       break;
     case "select":
     case "cut":

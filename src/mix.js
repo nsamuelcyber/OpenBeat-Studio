@@ -1,3 +1,5 @@
+import { moduleKeys, extension, validChain } from "./effects.js";
+import { activeLane } from "./automation.js";
 import { clamp } from "./song.js";
 export const flat = {
   low: 0,
@@ -29,6 +31,7 @@ export function validRack(f) {
   if (f == null) return true;
   return (
     typeof f === "object" &&
+    validChain(f) &&
     Object.entries({
       low: [-12, 12],
       mid: [-12, 12],
@@ -73,32 +76,58 @@ function impulse(ctx) {
   rooms.set(rate, b);
   return b;
 }
-export function rack(ctx, source, f) {
-  if (!f || !f.intensity) return source;
-  let signal = source;
+export function rack(ctx, source, f, track, controls = {}) {
+  if (
+    f === null ||
+    (!f &&
+      !["low", "mid", "high", "reverb"].some(
+        (k) => track && activeLane(track, k),
+      ))
+  )
+    return source;
+  f ??= flat;
+  if (!f.intensity) return source;
   const amount = f.intensity / 100;
-  for (const node of filters(ctx, f)) signal = signal.connect(node);
-  if (f.compress) {
-    const comp = ctx.createDynamicsCompressor(),
-      k = (f.compress * amount) / 100;
-    comp.threshold.value = -6 - 26 * k;
-    comp.knee.value = 8;
-    comp.ratio.value = 1 + 5 * k;
-    comp.attack.value = 0.012;
-    comp.release.value = 0.19;
-    signal = signal.connect(comp);
+  let signal = source;
+  const automated = (key) => track && activeLane(track, key);
+  for (const key of f.order ?? moduleKeys(f)) {
+    if (f.bypass?.includes(key)) continue;
+    if (key === "eq") {
+      const nodes = filters(ctx, f);
+      for (const [i, band] of ["low", "mid", "high"].entries()) {
+        const node = nodes[i];
+        signal = signal.connect(node);
+        controls[band] = { param: node.gain, scale: amount };
+      }
+    } else if (key === "compress" && f.compress) {
+      const comp = ctx.createDynamicsCompressor(),
+        k = (f.compress * amount) / 100;
+      comp.threshold.value = -6 - 26 * k;
+      comp.knee.value = 8;
+      comp.ratio.value = 1 + 5 * k;
+      comp.attack.value = 0.012;
+      comp.release.value = 0.19;
+      const makeup = ctx.createGain();
+      makeup.gain.value = 10 ** ((0.035 * f.compress * amount) / 20);
+      signal = signal.connect(comp).connect(makeup);
+    } else if (key === "boost") {
+      const gain = ctx.createGain();
+      gain.gain.value = 10 ** ((amount * f.boost) / 20);
+      signal = signal.connect(gain);
+    } else if (key === "reverb" && (f.reverb || automated("reverb"))) {
+      const verb = ctx.createConvolver(),
+        wet = ctx.createGain(),
+        sum = ctx.createGain();
+      verb.buffer = impulse(ctx);
+      wet.gain.value = (amount * f.reverb) / 65;
+      controls.reverb = { param: wet.gain, scale: amount / 65 };
+      signal.connect(verb).connect(wet).connect(sum);
+      signal.connect(sum);
+      signal = sum;
+    } else if (key === "effect")
+      signal = extension(ctx, signal, f.effect, amount);
   }
-  const gain = ctx.createGain();
-  gain.gain.value = 10 ** ((amount * (f.boost + 0.035 * f.compress)) / 20);
-  signal.connect(gain);
-  if (f.reverb) {
-    const verb = ctx.createConvolver(),
-      wet = ctx.createGain();
-    verb.buffer = impulse(ctx);
-    wet.gain.value = (amount * f.reverb) / 65;
-    signal.connect(verb).connect(wet).connect(gain);
-  }
-  return gain;
+  return signal;
 }
 // Estimate relative bass, midrange and treble energy using two one-pole filters.
 export function spectrum(buffer) {

@@ -1,0 +1,135 @@
+.rackNav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #15161a;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.rackNav button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  height: 32px;
+  white-space: nowrap;
+}
+.rackNav [aria-pressed="true"] {
+  background: #35373c;
+  color: var(--lime);
+}
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #3b3c43;
+  background: #25272c;
+  border-radius: 8px;
+  margin-top: 7px;
+}
+.stage span {
+  font-variant-numeric: tabular-nums;
+  color: #9b9ea8;
+  font-size: 12px;
+}
+.stage b {
+  margin-left: 6px;
+  font-size: 14px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage button {
+  height: 29px;
+  background: #303238;
+  min-width: 31px;
+  padding: 0 6px;
+}
+.stage button[aria-pressed] {
+  font-size: 12px;
+  min-width: 44px;
+}
+.stage button[aria-pressed="true"] {
+  color: var(--lime);
+  background: #bcf97617;
+}
+.stage:has([aria-pressed="false"]) b {
+  color: #a4a5ac;
+  text-decoration: line-through;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.readings > div {
+  background: #17181c;
+  border: 1px solid #32343a;
+  border-radius: 10px;
+  padding: 18px;
+  color: #bfc2ce;
+  font-size: 12px;
+}
+.readings strong {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  color: #f3f4f6;
+}
+.readings .hot strong {
+  color: #ff887e;
+}
+.meterRail {
+  height: 6px;
+  border-radius: 4px;
+  background: #33353c;
+  overflow: hidden;
+}
+.meterRail i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+}
+.hot .meterRail i {
+  background: #ff887e;
+}
+#measure,
+#autoVocal {
+  margin-bottom: 12px;
+}
+.panel #compress,
+.panel #reverb {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .stage {
+    gap: 4px;
+    padding: 7px 5px;
+  }
+  .stage span {
+    display: none;
+  }
+  .rackNav button {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .readings > div {
+    padding: 10px 8px;
+  }
+  .readings strong {
+    font-size: 24px;
+  }
+  .panel:has(.rackNav) .fields.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panel:has(.rackNav) .panelbuttons {
+    gap: 6px;
+  }
+  .panel:has(.rackNav) .panelbuttons button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}

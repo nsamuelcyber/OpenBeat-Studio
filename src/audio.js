@@ -1,6 +1,6 @@
 import { clock, barSteps, beatSteps } from "./timing.js";
 import { rack } from "./mix.js";
-import { parameters, activeLane, scheduleLanes } from "./automation.js";
+import { activeLane, scheduleLanes } from "./automation.js";
 import { audible, end, stepTime, clamp, envelope, swung } from "./song.js";
 const rate = 44100,
   tau = 2 * Math.PI;
@@ -182,10 +182,12 @@ function strip(ctx, bus, t, unit) {
   dist.curve = Float32Array.from({ length: 2049 }, (_, i) =>
     t.drive ? tanh((i / 1024 - 1) * (1 + t.drive * 6)) : i / 1024 - 1,
   );
-  const processed = rack(ctx, dist.connect(filter), t.rack);
+  const controls = {};
+  const processed = rack(ctx, dist.connect(filter), t.rack, t, controls);
   processed.connect(gain).connect(pan).connect(gate).connect(bus);
   processed.connect(delay).connect(wet).connect(gain);
   return {
+    ...controls,
     input: dist,
     delay: delay.delayTime,
     gate: gate.gain,
@@ -201,7 +203,7 @@ export function mix(graph, p) {
     const row = graph.rows.get(t.id);
     if (!row) continue;
     row.gate.value = audible(p, t) ? 1 : 0;
-    for (const k of Object.keys(parameters))
+    for (const k of ["volume", "pan", "filter", "echo"])
       if (!activeLane(t, k)) row[k].value = t[k];
   }
 }
@@ -390,10 +392,13 @@ export function wav(buffer) {
   }
   return new Blob([a], { type: "audio/wav" });
 }
-export async function render(p, steps = end(p)) {
+export async function renderBuffer(p, steps = end(p)) {
   const seconds = clock(p).seconds(steps);
   if (seconds > 1200) throw Error("WAV export supports up to 20 minutes");
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   schedule(ctx, p);
-  return wav(await ctx.startRendering());
+  return ctx.startRendering();
+}
+export async function render(p, steps = end(p)) {
+  return wav(await renderBuffer(p, steps));
 }

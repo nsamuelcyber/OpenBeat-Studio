@@ -85,6 +85,17 @@ try {
   await page.click("[data-do=stop]");
   await page.click("[data-do=undo]");
   assert.equal(await page.locator(".tempoFlag").count(), 0);
+  await page.click(".tools [data-do=mastering]");
+  await page.click('[data-tab="levels"]');
+  await page.click("#measure");
+  await page.waitForFunction(
+    () => document.querySelector("#reading-integrated").textContent !== "—",
+    null,
+    { timeout: 90000 },
+  );
+  assert.ok(Number.isFinite(+(await page.textContent("#reading-peak"))));
+  await page.keyboard.press("Escape");
+  console.log("Verified offline desktop loudness analysis");
   await page.click("[data-do=tune]");
   await page.click("[data-do=practice]");
   await page.click("#applyVoice");

@@ -1,5 +1,5 @@
 import { meters } from "./timing.js";
-import { activeLane } from "./automation.js";
+import { activeLane, manualValue } from "./automation.js";
 import midiFile from "midi-file";
 import { clip, track, clamp, swung } from "./song.js";
 
@@ -54,6 +54,9 @@ export function partFromEvents(type, events, at = 0, name) {
   return t;
 }
 export function controllerValue(cc, value) {
+  if (cc === 74) return ["filter", 200 * 100 ** (value / 127)];
+  if (cc === 91) return ["reverb", (70 * value) / 127];
+  if (cc === 94) return ["echo", value / 127];
   if (cc === 7) return ["volume", value / 127];
   if (cc === 10) return ["pan", (value - 64) / (value < 64 ? 64 : 63)];
 }
@@ -64,7 +67,8 @@ export function applyControllers(t, controls, at) {
     if (x < 0 || x > 65536) continue;
     t.automation ??= {};
     const lane = (t.automation[key] ??= { points: [], bypass: false });
-    if (!lane.points.length && x > at) lane.points.push([at, t[key]]);
+    if (!lane.points.length && x > at)
+      lane.points.push([at, manualValue(t, key)]);
     if (lane.points.at(-1)?.[0] === x) lane.points.pop();
     lane.points.push([x, v]);
   }
@@ -245,10 +249,19 @@ export function writeMidi(p) {
     for (const [key, cc] of [
       ["volume", 7],
       ["pan", 10],
+      ["filter", 74],
+      ["reverb", 91],
+      ["echo", 94],
     ]) {
       for (const [s, v] of activeLane(t, key) ?? []) {
         const value = Math.round(
-          cc === 7 ? v * 127 : 64 + v * (v < 0 ? 64 : 63),
+          cc === 74
+            ? (127 * Math.log10(v / 200)) / 2
+            : cc === 91
+              ? (v * 127) / 70
+              : cc === 10
+                ? 64 + v * (v < 0 ? 64 : 63)
+                : v * 127,
         );
         events.push({
           at: Math.round(s * 120),

@@ -1,0 +1,9 @@
+{
+  "format": "openbeat-fx/1",
+  "name": "Telephone",
+  "filters": [
+    {"type": "highpass", "hz": 390, "q": 0.7, "db": 0},
+    {"type": "peaking", "hz": 1550, "q": 1.4, "db": 4},
+    {"type": "lowpass", "hz": 3100, "q": 0.7, "db": 0}
+  ]
+}

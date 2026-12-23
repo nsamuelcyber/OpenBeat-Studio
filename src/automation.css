@@ -89,6 +89,29 @@
   position: absolute;
   inset: -6px;
 }
+.curve i.picked {
+  background: #17191c;
+  border-color: currentColor;
+  box-shadow: 0 0 0 2px #fff;
+}
+.autoRow .groupPoints[aria-pressed="true"] {
+  background: var(--color);
+  color: #141417;
+}
+.autoRow.selecting .curve i:not(.picked) {
+  cursor: copy;
+}
+.autoRow .groupPoints {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .autoRow .groupPoints {
+    font-size: 9px;
+    min-width: 32px;
+    max-width: 40px;
+    overflow: hidden;
+  }
+}
 .curve i:hover {
   box-shadow: 0 0 0 3px #ffffff42;
 }

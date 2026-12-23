@@ -37,7 +37,7 @@ export function perform(ctx, p, selected, at, add, applySwing, metro) {
     Math.round(15 / clock(p).unit(at)) +
       " BPM · " +
       (p.meter ?? "4/4") +
-      " · Play with touch, computer keys or MIDI. Hold Shift or use CC64 for sustain. CC7 controls volume and CC10 controls pan.",
+      " · Play with touch, computer keys or MIDI. Hold Shift or use CC64 for sustain. Capture CC7 volume, CC10 pan, CC74 filter, CC91 reverb and CC94 echo.",
     '<div class="fields">' +
       field("instrument", "Instrument", options, current?.type ?? "keys") +
       field(
@@ -274,11 +274,12 @@ export function perform(ctx, p, selected, at, add, applySwing, metro) {
           } else if (controllerValue(n, v)) {
             const [key, value] = controllerValue(n, v);
             const param = key === "volume" ? bus.gain : pan.pan;
-            param.setTargetAtTime(
-              key === "volume" ? value / voice.volume : value,
-              ctx.currentTime,
-              0.01,
-            );
+            if (key === "volume" || key === "pan")
+              param.setTargetAtTime(
+                key === "volume" ? value / voice.volume : value,
+                ctx.currentTime,
+                0.01,
+              );
             if (armed) controls.push([first === null ? 0 : position(), n, v]);
           }
         } else if (kind === 9 && v > 0) {

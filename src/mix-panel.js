@@ -1,3 +1,6 @@
+import { rackTabs, extraPanes, setupRack } from "./rack-tools";
+import { vocalEQ } from "./vocal-eq";
+import { activeLane } from "./automation";
 import { flat, presets, presetSettings, filters, match, describe } from "./mix";
 import { panel, field, slider, sliders } from "./panels";
 import { schedule, bufferFor } from "./audio";
@@ -5,33 +8,39 @@ import { clock, duration } from "./timing";
 import { stepTime, clamp, end } from "./song";
 import { icon } from "./view";
 
-export function rackPanel(ctx, p, t, change, position) {
+export function rackPanel(ctx, p, t, change, position, clip) {
   const master = !t,
     existing = t ? t.rack : p.mastering;
   const f = existing || flat;
   const box = panel(
     master ? "Mastering" : "Track processing",
     master ? "Shape the final mix before WAV export." : t.name,
-    `<canvas class="eq" width="1170" height="214"></canvas>
+    `${rackTabs(master)}<div data-pane="tone"><canvas class="eq" width="1170" height="214"></canvas>
  <div class="fields">${field("rackPreset", "Sound", ["Custom", ...Object.keys(presets)], existing ? "Custom" : "Flat")}${slider("intensity", "Intensity", 0, 100, f.intensity, "%")}</div>
  <div class="fields three">
  ${slider("low", "Bass", -12, 12, f.low, " dB")}${slider("mid", "Midrange", -12, 12, f.mid, " dB")}${slider("high", "Treble", -12, 12, f.high, " dB")}
  ${slider("center", "Mid frequency", 200, 6000, f.center, " Hz", 10)}${slider("q", "Width (Q)", 0.2, 6, f.q, "", 0.1)}${slider("boost", "Output", -12, 12, f.boost, " dB")}
  ${slider("compress", "Compressor", 0, 100, f.compress, "%")}${slider("reverb", "Reverb", 0, 70, f.reverb, "%")}
  </div>
+ ${t?.type === "audio" && clip ? '<button id="autoVocal" class="raised">Auto vocal EQ</button>' : ""}
  ${master ? '<input type="file" id="reference" accept="audio/*" hidden><button id="match" class="raised">Match a reference file</button>' : '<div class="prompt"><input id="description" type="text" placeholder="Try warm, bright, vocal, punch, hall, dark or radio" aria-label="Describe the effect"><button class="raised" id="describe">Build preset</button></div>'}
  <p id="rackMessage">${master ? "Reference matching compares three frequency bands over the first 30 seconds." : "Combine descriptive keywords for a locally generated preset."}</p>
+ ${t && ["low", "mid", "high", "reverb"].some((k) => activeLane(t, k)) ? "<small>Active automation overrides the corresponding manual knobs. Bypass a lane to hear its manual value.</small>" : ""}
+ </div>${extraPanes(master)}
  <div class="panelbuttons"><button id="original">${icon("Play", 14)}Original</button><button class="raised" id="listen">${icon("Headphones", 14)}Preview</button><button id="silence">Stop</button><button class="primary" id="applyRack">Apply</button></div>`,
   );
   const $ = (id) => box.querySelector("#" + id),
     update = sliders(box);
-  const values = () =>
-    Object.fromEntries(Object.keys(flat).map((k) => [k, +$(k).value]));
+  const values = () => ({
+    ...Object.fromEntries(Object.keys(flat).map((k) => [k, +$(k).value])),
+    ...tools.state(),
+  });
   let preview;
   const stop = () => {
     preview?.stop();
     preview = null;
   };
+  const tools = setupRack(box, p, existing, values, draw, stop);
   box.addEventListener("close", stop);
   function draw() {
     const canvas = box.querySelector(".eq"),
@@ -40,7 +49,8 @@ export function rackPanel(ctx, p, t, change, position) {
       h = canvas.height;
     g.fillStyle = "#131418";
     g.fillRect(0, 0, w, h);
-    const nodes = filters(ctx, values());
+    const config = values();
+    const nodes = config.bypass.includes("eq") ? [] : filters(ctx, config);
     const hz = Float32Array.from({ length: w }, (_, i) => 25 * 800 ** (i / w)),
       db = new Float32Array(w),
       mag = new Float32Array(w);
@@ -69,6 +79,8 @@ export function rackPanel(ctx, p, t, change, position) {
     g.fill();
   }
   function set(params) {
+    stop();
+    tools.invalidate();
     for (const [k, v] of Object.entries(params)) $(k).value = v;
     update();
     draw();
@@ -81,6 +93,23 @@ export function rackPanel(ctx, p, t, change, position) {
       draw();
     }
   };
+  if ($("autoVocal"))
+    $("autoVocal").onclick = () => {
+      try {
+        const eq = vocalEQ(
+          bufferFor(t, clip),
+          clip.offset * stepTime(p),
+          duration(p, clip.start, clip.length),
+        );
+        tools.enableEQ();
+        set({ ...eq, intensity: +$("intensity").value || 100 });
+        $("rackPreset").value = "Custom";
+        $("rackMessage").textContent =
+          "EQ suggested from the first 30 seconds or less of this clip. Compare Original and Preview before applying.";
+      } catch (error) {
+        $("rackMessage").textContent = error.message;
+      }
+    };
   if (master) {
     $("match").onclick = () => $("reference").click();
     $("reference").onchange = async () => {

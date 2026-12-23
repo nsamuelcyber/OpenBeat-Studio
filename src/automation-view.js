@@ -1,23 +1,31 @@
 import { barSteps } from "./timing.js";
-import { activeLane, parameters, valueAt } from "./automation.js";
+import {
+  activeLane,
+  parameters,
+  valueAt,
+  manualValue,
+  movePoints,
+} from "./automation.js";
 import { icon, esc } from "./view";
 import { clamp } from "./song.js";
 import "./automation.css";
 
 function label(key, v) {
   if (key === "filter") return Math.round(v) + " Hz";
+  if (["low", "mid", "high"].includes(key)) return +v.toFixed(1) + " dB";
+  if (key === "reverb") return Math.round(v) + "%";
   const pct = Math.round(100 * v);
   if (key === "pan")
     return pct === 0 ? "Center" : Math.abs(pct) + (pct < 0 ? " L" : " R");
   return pct + "%";
 }
-function plot(el, t, key, points, steps) {
+function plot(el, t, key, points, steps, selected) {
   const [, lo, hi] = parameters[key];
   const pct = (v) => (100 * (hi - v)) / (hi - lo);
   const path = [
-    [0, points[0]?.[1] ?? t[key]],
+    [0, points[0]?.[1] ?? manualValue(t, key)],
     ...points,
-    [steps, points.at(-1)?.[1] ?? t[key]],
+    [steps, points.at(-1)?.[1] ?? manualValue(t, key)],
   ]
     .map(([s, v]) => (1000 * s) / steps + "," + pct(v))
     .join(" ");
@@ -30,7 +38,9 @@ function plot(el, t, key, points, steps) {
     points
       .map(
         ([x, y], i) =>
-          '<i data-point="' +
+          '<i class="' +
+          (selected?.has(i) ? "picked" : "") +
+          '" data-point="' +
           i +
           '" title="' +
           label(key, y) +
@@ -119,6 +129,7 @@ export function mountLanes({
         '<button class="erase" aria-label="Erase points" title="Erase points" aria-pressed="false">' +
         icon("Minus", 15) +
         "</button>" +
+        '<button class="groupPoints" title="Select multiple points, then drag together" aria-label="Select multiple points" aria-pressed="false">Select</button>' +
         '<button class="clearCurve" aria-label="Clear lane" title="Clear lane">' +
         icon("Trash2", 14) +
         '</button></div></div><div class="grid autoGrid"><div class="curve"></div></div>';
@@ -132,7 +143,7 @@ export function mountLanes({
         if (!editing)
           out.value = label(
             key,
-            points.length ? valueAt(points, step) : t[key],
+            points.length ? valueAt(points, step) : manualValue(t, key),
           );
       });
       if (locked) {
@@ -154,8 +165,42 @@ export function mountLanes({
       get(".laneEnable").disabled = get(".clearCurve").disabled =
         !points.length;
       get(".laneEnable").onclick = () => store(points, !lane.bypass);
-      get(".clearCurve").onclick = () => store([]);
+      const selected = new Set(),
+        group = get(".groupPoints"),
+        clear = get(".clearCurve");
+      function showSelection() {
+        group.textContent = selected.size
+          ? String(selected.size) + " selected"
+          : "Select";
+        group.setAttribute(
+          "aria-pressed",
+          row.classList.contains("selecting") || selected.size > 0,
+        );
+        clear.title = selected.size ? "Delete selected points" : "Clear lane";
+        clear.setAttribute("aria-label", clear.title);
+        plot(graph, t, key, points, steps, selected);
+      }
+      group.disabled = !points.length;
+      group.onclick = () => {
+        if (selected.size || row.classList.contains("selecting")) {
+          row.classList.remove("selecting");
+          selected.clear();
+        } else {
+          row.classList.add("selecting");
+          row.classList.remove("erasing");
+          get(".erase").setAttribute("aria-pressed", false);
+        }
+        showSelection();
+      };
+      clear.onclick = () =>
+        store(
+          selected.size ? points.filter((_, i) => !selected.has(i)) : [],
+          lane.bypass,
+        );
       get(".erase").onclick = (e) => {
+        row.classList.remove("selecting");
+        selected.clear();
+        showSelection();
         e.currentTarget.setAttribute(
           "aria-pressed",
           row.classList.toggle("erasing"),
@@ -176,11 +221,50 @@ export function mountLanes({
         }
         if (e.button !== 0) return;
         e.stopPropagation();
+        const multi =
+          e.shiftKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          row.classList.contains("selecting");
+        if (multi && !Number.isInteger(idx)) {
+          selected.clear();
+          showSelection();
+          return;
+        }
+        if (multi && !selected.has(idx)) {
+          selected.add(idx);
+          showSelection();
+          return;
+        }
+        const grouped = selected.has(idx);
+        if (!grouped && selected.size) {
+          selected.clear();
+          showSelection();
+        }
         grid.setPointerCapture(e.pointerId);
         editing = true;
         const rect = graph.getBoundingClientRect();
         let next;
         function move(ev) {
+          if (grouped) {
+            const dx = ev.clientX - e.clientX,
+              dy = e.clientY - ev.clientY;
+            if (Math.hypot(dx, dy) < 3 && !next) return;
+            const delta =
+              Math.sign(dx) * snap((Math.abs(dx) * steps) / rect.width);
+            next = movePoints(
+              points,
+              selected,
+              delta,
+              Math.round((dy * (hi - lo) * 100) / rect.height) / 100,
+              lo,
+              hi,
+              Math.min(65536, steps),
+            );
+            plot(graph, t, key, next, steps, selected);
+            out.value = label(key, next[idx][1]);
+            return;
+          }
           const x = clamp(
             snap(((ev.clientX - rect.left) * steps) / rect.width),
             0,
@@ -200,14 +284,19 @@ export function mountLanes({
         }
         if (!Number.isInteger(idx)) move(e);
         grid.onpointermove = move;
+        let cancelled = false;
         grid.onpointercancel = () => {
+          cancelled = true;
           next = null;
         };
         grid.onlostpointercapture = () => {
           grid.onpointermove = null;
           editing = false;
           if (next) store(next, lane.bypass);
-          else plot(graph, t, key, points, steps);
+          else {
+            if (grouped && !cancelled) selected.delete(idx);
+            showSelection();
+          }
         };
       };
     }
