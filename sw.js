@@ -1,4 +1,4 @@
-const version="openbeat-246ca62ca8213505", files=["./","./index.html","./icon.svg","./icon-192.png","./icon-512.png","./licenses.txt","./manifest.webmanifest","./scnet.int8.onnx","./inference.wasm","./assets/index-B12wAX53.css","./assets/index-BzoGYzUd.js","./assets/inter-latin-wght-normal-B-_oQOMI.woff2"];
+const version="openbeat-90459a225746f14e", files=["./","./index.html","./icon.svg","./icon-192.png","./icon-512.png","./licenses.txt","./manifest.webmanifest","./scnet.int8.onnx","./inference.wasm","./assets/index-cj09WyDS.css","./assets/index-zR3jukvX.js","./assets/inter-latin-wght-normal-B-_oQOMI.woff2"];
 // The package step supplies a version and a list of same-origin static assets.
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(version).then((cache) => cache.addAll(files)));
