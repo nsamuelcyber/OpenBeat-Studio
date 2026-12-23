@@ -147,13 +147,16 @@ export const btn = (id, ic, title, txt = "", cls = "", more = "") =>
 export const range = (k, v, title, min = 0, max = 1, step = 0.01) =>
   `<input type="range" aria-label="${title}" title="${title}" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}" style="--fill:${(100 * (v - min)) / (max - min)}%">`;
 const sep = '<i class="sep"></i>';
+export const desktopVersion = document.querySelector(
+  'meta[name="openbeat-desktop"]',
+)?.content;
 export function shell(p, u) {
   return `<header>
  <div class="brand"><svg width="34" height="32" viewBox="0 0 36 32" fill="none" stroke="var(--lime)" stroke-width="4.4" stroke-linecap="round"><path d="M4 13v6m7-12v18m7-22v26m7-20v14m7-10v6"/></svg>OpenBeat <span>Studio</span></div>
  ${sep}${btn("project", null, "Project menu", "<b>" + esc(p.title) + "</b>" + icon("ChevronDown", 14), "project")}
  <span id="status"></span>
  <div class="push"></div>
- ${btn("downloadApp", "FileDown", "Download OpenBeat Studio to your PC", "Get app", "get-app")}
+ ${btn("downloadApp", "FileDown", desktopVersion ? "OpenBeat Studio updates" : "Download OpenBeat Studio to your PC", desktopVersion ? "Updates" : "Get app", "get-app")}
  ${btn("undo", "Undo2", "Undo (Ctrl+Z)", "", "", u.undo ? "" : "disabled")}${btn("redo", "Redo2", "Redo (Ctrl+Shift+Z)", "", "", u.redo ? "" : "disabled")}
  ${sep}${btn("help", "Keyboard", "Keyboard shortcuts")}${btn("save", "Save", "Save project file (Ctrl+S)", "<span>Save</span>", "save")}
  ${btn("export", "Download", "Export mix as WAV", "Export", "primary")}

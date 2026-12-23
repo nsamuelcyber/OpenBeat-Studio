@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Windows installer
+
+- Download **OpenBeat-Studio-Setup.exe** for Windows x64. Install the studio for your account and launch it from the Start menu or desktop.
+- Work offline in a dedicated window with built-in audio processing and AI Stems. The desktop app keeps its own autosaves. Use a saved `.openbeat` file to transfer songs.
+- Use **Updates** to view the latest GitHub release. The [Windows guide](docs/INSTALL.md) includes verification and uninstall steps. The HTML download remains available.
+
 ## 0.4.0 — Vocal Cleanup and track automation
 
 - Reduce steady background noise and room tails independently. Estimate a noise profile automatically or learn from the first half second. Compare the original, cleaned audio and removed signal before applying.

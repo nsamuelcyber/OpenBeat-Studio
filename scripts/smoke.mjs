@@ -44,7 +44,7 @@ try {
   await click("downloadApp");
   assert.equal(
     await page.getAttribute(".pcDownload", "href"),
-    "https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html",
+    "https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe",
   );
   await page.screenshot({ path: "test-results/download.png" });
   await click("close");

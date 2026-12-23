@@ -1,20 +1,20 @@
 # OpenBeat Studio
 
-Make a beat, record a take and export a stereo mix in your browser. OpenBeat Studio is free, open source and runs on your device. No account, subscription or sample downloads are needed.
+Make a beat, record a take and export a stereo mix on Windows or in your browser. OpenBeat Studio is free, open source and runs on your device. No account, subscription or sample downloads are needed.
 
-**[Launch the studio](https://nsamuelcyber.github.io/OpenBeat-Studio/)** · [Download the standalone app](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html) · [Follow development](https://github.com/nsamuelcyber/OpenBeat-Studio/commits/main/) · [Roadmap](ROADMAP.md)
+**[Download the Windows installer](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe)** · [Open in browser](https://nsamuelcyber.github.io/OpenBeat-Studio/) · [Follow development](https://github.com/nsamuelcyber/OpenBeat-Studio/commits/main/) · [Roadmap](ROADMAP.md)
 
-## Download directly to your PC
+## Install on Windows
 
-1. **[Download OpenBeat-Studio.html](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html)** (about 37 MB). On the release page, choose the HTML file under **Assets**.
-2. Open **Downloads** in File Explorer. Move the file to a folder you want to keep.
-3. Double-click it to run offline in Chrome or Edge. No installer is needed. Use **Save** to keep your songs as separate `.openbeat` files.
+1. **[Download OpenBeat-Studio-Setup.exe](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe)** for Windows 10 or 11 on a 64-bit Intel or AMD PC.
+2. Open **Downloads**, double-click the installer and follow the wizard. Choose **Finish**.
+3. Open **OpenBeat Studio** from the Start menu or desktop shortcut. The editor opens in its own window and works offline, including AI Stems.
 
-See the [Windows guide](docs/INSTALL.md) for desktop shortcuts, updates and troubleshooting.
+The installer is unsigned. See the [Windows guide](docs/INSTALL.md) for file verification, updates and removal. Moving from a browser? **Save** your project there and open the resulting `.openbeat` file from the desktop app's project menu. Each edition keeps its own autosaves.
 
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
-## New in 0.4.0
+## Vocal Cleanup and automation
 
 ### Reduce background noise and room reverb
 
@@ -93,18 +93,18 @@ On smaller screens, look in the project title menu and the three-dot track menus
 
 Click the project title to rename the song, start a new project, open a saved file or reload the demo. The keyboard icon lists shortcuts.
 
-## Install for free
+## Browser editions
 
 - **Web app** — Open the [studio](https://nsamuelcyber.github.io/OpenBeat-Studio/). If your browser offers installation, use its install control or **Install OpenBeat Studio** in the project menu. Let the first load finish online before going offline.
 - **Standalone** — Download [OpenBeat-Studio.html](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html) and open it in a desktop browser. The file contains the app, fonts, instruments, AI model and processing runtime. Keep your project files separately. If microphone or MIDI access is unavailable in a local file, use the HTTPS version.
 
-The app keeps the latest autosave and up to six recovery snapshots in browser storage when available. Snapshots are local to this browser and shared across songs. Clearing site data can erase them. Save a project file before switching devices or processing a take you want to preserve. Recording requires microphone permission. The studio does not upload your projects, recordings or exports to GitHub.
+Each edition keeps the latest autosave and up to six recovery snapshots in local storage when available. Snapshots are shared across songs in that profile. Removing app data can erase them. Save a project file before switching devices or processing a take you want to preserve. Recording requires microphone permission. The studio does not upload your projects, recordings or exports to GitHub.
 
 ## Current scope
 
-Version 0.4.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.5.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
-Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome is the primary tested browser. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
+Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome and the Windows desktop app are the primary test targets. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 
 ## Run from source
 
@@ -117,7 +117,7 @@ npm ci
 npm start
 ```
 
-Open the local address Vite prints. To run the tests and build both offline versions, use the following commands. The browser test uses installed Chrome and a simulated microphone.
+Open the local address Vite prints. To run the tests and build the web and portable editions, use the following commands. The browser test uses installed Chrome and a simulated microphone.
 
 ```sh
 npm test
@@ -127,7 +127,7 @@ npm run test:live
 npm run test:stems
 ```
 
-The build creates a static site in `dist/` and a portable `OpenBeat-Studio.html`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the source layout, testing and release workflow.
+The build creates a static site in `dist/` and a portable `OpenBeat-Studio.html`. See [Windows build instructions](CONTRIBUTING.md#windows-installer) to create and test the installer. The Windows app includes Electron and ships the Electron and Chromium license notices alongside the app.
 
 ## License
 

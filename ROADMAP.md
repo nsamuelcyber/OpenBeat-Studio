@@ -41,6 +41,12 @@ See the [feature comparison](docs/FEATURES.md) for current limits and open work.
 
 See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the broader comparison.
 
+## 0.5.0 — Windows desktop
+
+- [x] Windows x64 offline installer with desktop and Start menu shortcuts
+- [x] Standalone app window, local projects and Windows uninstall entry
+- [x] [Installation instructions](docs/INSTALL.md), manual updates and portable fallback
+
 ## Proposed next milestones
 
 ### Timing and performance
@@ -66,7 +72,7 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 ### Platform support
 
 - [ ] Touch-focused editing and tests on physical phones and tablets
-- [ ] Desktop installers and broader browser testing
+- [ ] Windows code signing, additional desktop platforms and broader browser testing
 - [ ] Keyboard navigation and screen reader improvements
 
 These are proposals. Priorities can change with musician feedback. The local editor should remain usable without a hosted account.

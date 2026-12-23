@@ -19,6 +19,9 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | `src/main.js` | Transport, editing, recording, undo and project storage |
 | `src/view.js` and `src/style.css` | Timeline, waveform drawing, editors and layout |
 | `scripts/package.mjs` and `scripts/worker.js` | Portable and installable builds |
+| `desktop/main.cjs` | Windows app window, local file handling, session permissions and external links |
+| `desktop/package.mjs`, `desktop/artwork.mjs` and `desktop/installer.nsh` | Electron packaging, Windows icons and per-user NSIS setup |
+| `desktop/test-windows.mjs` | Extract the installer and exercise the packaged editor with fake inputs and an isolated profile |
 | `test/` and `scripts/smoke.mjs` | Unit and browser checks |
 
 Time in the song model is measured in sixteenth notes. The audio engine converts steps to seconds at the project BPM. Instrument clips hold a repeating pattern. Audio clips reference data embedded in the project.
@@ -32,8 +35,21 @@ Time in the song model is measured in sixteenth notes. The audio engine converts
 
 Do not commit private recordings, credentials, local settings or assets without redistribution rights. Contributions should be compatible with the project license.
 
+## Windows installer
+
+Build on a 64-bit Windows PC with Node.js 24. Keep the version in both package manifests and lockfiles in sync. The web editor does not require the desktop dependencies.
+
+```sh
+npm ci
+npm --prefix desktop ci
+npm run build:windows
+npm run test:windows
+```
+
+The first Windows build downloads the pinned Electron runtime and NSIS tools. The installer is written to `desktop/release/OpenBeat-Studio-Setup.exe`. The test extracts the embedded application into a temporary directory under ignored `desktop/staging/`, checks its files against the unpacked build and launches it with simulated microphone input. It does not register the application, create shortcuts or uninstall software on the test PC. Test the complete setup, upgrade and removal flow on a disposable Windows account before broad distribution.
+
 ## Maintainer releases
 
 The build verifies the SHA-256 of the [SCNet int8 model](https://huggingface.co/audiojs/scnet) in `public/`, bundles the matching ONNX WebAssembly runtime and includes the third-party notices. When updating these assets, review their licenses, checksums and browser tests together.
 
-Push reviewed source commits to `main`. Update the roadmap and changelog when features ship. Build from the release commit, run the browser checks and publish the contents of `dist/` to the root of the `gh-pages` branch, including `.nojekyll`. Keep that branch separate from the source. Verify the public app loads, plays and reopens offline. Create a versioned GitHub release at the matching source commit with `OpenBeat-Studio.html` attached. Use the same asset filename so the README download link stays valid.
+Push reviewed source commits to `main`. Update the roadmap and changelog when features ship. Build from the release source, run the browser and Windows checks, then create a versioned GitHub release at the matching commit. Attach `OpenBeat-Studio-Setup.exe` and `OpenBeat-Studio.html` with their SHA-256 checksums. Keep both filenames stable for the app and README links. Publish the contents of `dist/` to the root of the separate `gh-pages` branch, including `.nojekyll`. Verify the public app loads, plays, reopens offline and links to the tested installer.
