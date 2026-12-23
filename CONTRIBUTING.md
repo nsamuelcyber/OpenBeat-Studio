@@ -16,6 +16,7 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | `src/voice.js`, `src/voice-worker.js` and `src/tune-panel.js` | Pitch tracking, pitch shifting, time stretching and melody transcription |
 | `src/mix.js` and `src/mix-panel.js` | Signal processing, mix balancing, EQ and mastering |
 | `src/recording.js`, `src/edit.js`, `src/exports.js` and `src/loops.js` | Recording setup, clip envelopes, stem packaging and backing parts |
+| `src/sharing.js`, `src/share-client.js` and `server/` | Optional room UI, requests, version storage, listening pages and moderation |
 | `src/main.js` | Transport, editing, recording, undo and project storage |
 | `src/view.js` and `src/style.css` | Timeline, waveform drawing, editors and layout |
 | `scripts/package.mjs` and `scripts/worker.js` | Portable and installable builds |
@@ -34,6 +35,8 @@ Time in the song model is measured in sixteenth notes. Use the clock in `src/tim
 4. Explain the user-visible change and how you tested it. For layout changes include a screenshot using the demo song.
 
 Do not commit private recordings, credentials, local settings or assets without redistribution rights. Contributions should be compatible with the project license.
+
+For sharing changes, run `npm run test:share` after the build. The browser test opens two isolated clients against a temporary loopback server. Use demo projects only. Run `npm run package:share` for the self-host ZIP. Keep its explicit file list free of databases, keys and project files.
 
 For signal processing changes, run `npm run test:mix` after building. It compares WAV output with enabled and bypassed effects in the offline portable app. The optional [audio quality checks](docs/AUDIO-TESTS.md) use FFmpeg and test fixtures stored outside version control.
 
@@ -65,4 +68,4 @@ After Foundation approval, follow the [code signing policy](docs/SIGNING.md) and
 
 The build verifies the SHA-256 of the [SCNet int8 model](https://huggingface.co/audiojs/scnet) in `public/`, bundles the matching ONNX WebAssembly runtime and includes the third-party notices. When updating these assets, review their licenses, checksums and browser tests together.
 
-Push reviewed source commits to `main`. Update the roadmap and changelog when features ship. Build from the release source, run the browser and Windows checks, then create a versioned GitHub release at the matching commit. Attach `OpenBeat-Studio-Setup.exe` and `OpenBeat-Studio.html` with their SHA-256 checksums. Keep both filenames stable for the app and README links. Publish the contents of `dist/` to the root of the separate `gh-pages` branch, including `.nojekyll`. Verify the public app loads, plays, reopens offline and links to the tested installer.
+Push reviewed source commits to `main`. Update the roadmap and changelog when features ship. Build from the release source, run the browser and Windows checks, then create a versioned GitHub release at the matching commit. Attach `OpenBeat-Studio-Setup.exe`, `OpenBeat-Studio.html` and `test-results/OpenBeat-Share-Server.zip` with their SHA-256 checksums. Keep both filenames stable for the app and README links. Publish the contents of `dist/` to the root of the separate `gh-pages` branch, including `.nojekyll`. Verify the public app loads, plays, reopens offline and links to the tested installer.

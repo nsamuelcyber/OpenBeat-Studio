@@ -1,6 +1,6 @@
 # Code signing policy
 
-**The [v0.7.0 installer](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/tag/v0.7.0) is unsigned.** See the [download guide](INSTALL.md) for the SHA-256 check. OpenBeat Studio has applied to the SignPath Foundation for future releases. No signed release is available yet.
+**The [v0.8.0 installer](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/tag/v0.8.0) is unsigned.** See the [download guide](INSTALL.md) for the SHA-256 check. OpenBeat Studio has applied to the SignPath Foundation for future releases. No signed release is available yet.
 
 The following credit applies only to installers released under the proposed sponsorship.
 

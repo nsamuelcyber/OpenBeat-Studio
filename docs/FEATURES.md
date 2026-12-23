@@ -1,10 +1,10 @@
 # OpenBeat Studio feature comparison
 
-Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.7.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
+Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.8.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
 
 ## Tools you can use today
 
-| Workflow and published reference | OpenBeat Studio 0.7.0 | Current limits |
+| Workflow and published reference | OpenBeat Studio 0.8.0 | Current limits |
 | --- | --- | --- |
 | [Automatic tuning and custom scales](https://help.bandlab.com/hc/en-us/articles/29099155628953-AutoPitch-FAQ) | Live Tune monitors your voice and can save original or corrected takes. Choose key, scale, amount and speed. For recorded clips, Vocal Tune also offers custom notes and key estimation. | Best with one clear pitched source. Monitoring latency depends on device and browser. Key estimates need at least three distinct notes. |
 | [Source separation](https://www.bandlab.com/membership) | AI Stems uses local SCNet inference to split files, selected clips or the opening four bars of a mix. Preview the parts and add tracks or download a ZIP. | Vocals and instrumental, or vocals, drums, bass and other. Piano and guitar share the other stem. Long files need substantial memory and results may include bleed. |
@@ -21,6 +21,8 @@ Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.7.0. This guide gro
 | [Smart Tools](https://help.bandlab.com/hc/en-us/articles/37479760983833-Smart-Tools-AI) and [Palette](https://help.bandlab.com/hc/en-us/articles/54873359088409-Using-the-Palette) | Add track → Loop builder creates up to five editable layers across four bars in the selected key. Use an instrument clip’s menu to vary or extend it. | Original rhythm patterns, chord rules and note transformations. No generative model or external loop catalog. |
 | [Expanded track count](https://help.bandlab.com/hc/en-us/articles/115002960234-Track-and-Project-Duration-Limits) | No subscription or fixed track-count gate. WAV export supports up to 20 minutes. | Playback and rendering depend on available CPU and memory. Large stem bundles require individual downloads. |
 | [Time stretching](https://blog.bandlab.com/bandlab-membership/) | Choose Stretch only in Vocal Tune and set Duration from 50% to 200%. | Larger changes can cause smearing. Preview first. |
+
+**Sharing and collaboration** is available through [optional self-hosted rooms](SHARING.md). Editors and reviewers can open shared versions and leave timed comments. Owners control invitations, public listening and remix permissions. A host can review reports and block publication. The editor has no central account service or live multi-user session.
 
 ## Work still open
 

@@ -1,4 +1,4 @@
-OPENBEAT STUDIO 0.7.0  |  BANDLAB FEATURE GAPS
+OPENBEAT STUDIO 0.8.0  |  BANDLAB FEATURE GAPS
 Reviewed December 22, 2026
 
 [ ] Missing     [~] Partly available     [S] Needs a hosted service or partner
@@ -82,11 +82,11 @@ Source numbers after each heading point to the links at the end.
 [ ] Master a batch of songs together in a standalone mastering tool.
 
 07  PROJECTS, COLLABORATION AND EXPORT                             [2, 19–22]
-[S] Sync a cloud library across devices with per-song revisions and restore points.
-[S] Invite collaborators, share project links, chat and work on shared revisions.
+[~] Sync an entire library. Self-hosted rooms support individual song versions and restore.
+[~] Live chat and simultaneous edits. Rooms have invites, timed comments and shared revisions.
 [S] Set up bands, assign roles and manage shared projects and membership.
-[S] Let listeners fork a song with permission and show the original project.
-[S] Publish or unlist revisions, manage visibility and recover deleted projects.
+[~] Credit and link the original project. Permission-based remix copies are available.
+[~] Unlisted revisions and recovery after deletion. Owners can publish or withdraw a mix.
 [ ] Attach cover artwork, descriptions and explicit-content labels to songs.
 [~] Offer compressed M4A mixdowns and video export alongside WAV.
 [~] Import audio from video files through a documented video import workflow.

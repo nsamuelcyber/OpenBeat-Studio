@@ -16,7 +16,13 @@ The installer is unsigned. See the [Windows guide](docs/INSTALL.md) for file ver
 
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
-## Mixing and mastering in 0.7.0
+## Sharing and collaboration in 0.8.0
+
+Choose **Share → Join** to open a private invite. Use **Comments** to leave feedback at the playhead. Editors can share versions, check for newer changes and restore older arrangements. Owners can revoke invitations, publish a listening link and optionally allow remixes.
+
+To host a room, [download the optional sharing server](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Share-Server.zip) and follow the [setup and privacy guide](docs/SHARING.md). The server requires Node.js 24. The default address works on your PC only. Remote collaboration requires a reachable HTTPS host. Save your private link before closing the editor.
+
+## Mixing and mastering
 
 **Find a starting tone for vocals.** Select a vocal clip, open **Effects → EQ & processing** and choose **Auto vocal EQ**. It analyzes up to 30 seconds of the selected audio. Use **Original** and **Preview** to compare, adjust the settings and choose **Apply**. This sets the EQ for the entire track. The recording stays unchanged.
 
@@ -130,7 +136,7 @@ Each edition keeps the latest autosave and up to six recovery snapshots in local
 
 ## Current scope
 
-Version 0.7.0 is a single-user release. Tempo changes are instant. Drum patterns repeat every 16 steps and piano patterns every 64 steps, regardless of meter. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.8.0 supports asynchronous editing through an optional self-hosted server. Changes are shared explicitly. Tempo changes are instant. Drum patterns repeat every 16 steps and piano patterns every 64 steps, regardless of meter. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
 Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome and the Windows desktop app are the primary test targets. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 
@@ -151,6 +157,7 @@ Open the local address Vite prints. To run the tests and build the web and porta
 npm test
 npm run build
 npm run test:browser
+npm run test:share
 npm run test:live
 npm run test:stems
 ```

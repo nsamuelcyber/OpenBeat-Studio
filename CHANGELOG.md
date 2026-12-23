@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — Sharing and collaboration
+
+- Host private rooms with Node.js 24 and SQLite. Each save creates a full project version. Restore a previous arrangement and share it as a new version.
+- Invite editors or reviewers, revoke links, leave comments at the playhead and prevent conflicting saves.
+- Publish a stereo mix, optionally enable editable remixes, review reports and block publication.
+- Download the optional server ZIP separately. The Windows and portable editors still work offline without accounts.
+
+Read the [sharing guide](docs/SHARING.md) before sending invites. Keep your owner link private. Every member can download the original recordings and all shared versions. Enabling public remixes exposes the entire published project.
+
 ## 0.7.0 — Mixing and mastering
 
 - Analyze full-song loudness and peaks locally before WAV export.

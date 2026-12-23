@@ -1,10 +1,13 @@
 {
   "name": "openbeat-studio",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "share": "node server/start.mjs",
+    "package:share": "node scripts/package-share.mjs",
+    "test:share": "node scripts/share-test.mjs",
     "start": "vite",
     "build": "vite build --base=./ && node scripts/package.mjs",
     "build:windows": "npm run build && npm --prefix desktop run package",

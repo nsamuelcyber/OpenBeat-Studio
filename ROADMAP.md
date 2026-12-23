@@ -63,6 +63,12 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 - [x] Reorder and bypass track and master effects, load a portable [OpenBeat FX filter plug-in](docs/EFFECTS.md)
 - [x] Analyze full-song integrated loudness, maximum momentary loudness, sample peak and estimated true peak
 
+## 0.8.0 — Sharing and collaboration
+
+- [x] Optional [self-hosted project storage](docs/SHARING.md) with version history and restore
+- [x] Revocable editor and reviewer links, timed comments and protection against conflicting saves
+- [x] Opt-in public songs, remix permissions, reports and host moderation
+
 ## Windows release verification
 
 - [x] Publish the [code signing policy](docs/SIGNING.md) and [privacy policy](docs/PRIVACY.md)
@@ -87,9 +93,9 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 
 ### Sharing and collaboration
 
-- [ ] Optional self-hosted project storage and project version history
-- [ ] Invite-based collaboration, comments and conflict handling
-- [ ] Opt-in public songs, remix permissions and moderation tools
+- [ ] Compare changes between versions and merge edits on different tracks
+- [ ] Live presence and simultaneous editing
+- [ ] Credit original artists on remix pages and add cover artwork
 
 ### Platform support
 
