@@ -13,6 +13,8 @@ const home = pathToFileURL(join(__dirname, "staging", "studio.html")).href;
 const repo = "https://github.com/nsamuelcyber/OpenBeat-Studio";
 const links = new Set([
   repo,
+  repo + "/blob/main/docs/PRIVACY.md",
+  repo + "/blob/main/docs/SIGNING.md",
   repo + "/blob/main/docs/INSTALL.md",
   repo + "/releases/latest",
   repo + "/releases/latest/download/OpenBeat-Studio-Setup.exe",

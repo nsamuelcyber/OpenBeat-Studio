@@ -47,6 +47,13 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 - [x] Standalone app window, local projects and Windows uninstall entry
 - [x] [Installation instructions](docs/INSTALL.md), manual updates and portable fallback
 
+## Windows release verification
+
+- [x] Publish the [code signing policy](docs/SIGNING.md) and [privacy policy](docs/PRIVACY.md)
+- [x] Build a tested Windows installer in GitHub Actions with optional SignPath submission and signature checks
+- [ ] Obtain SignPath approval, connect the signing account and verify a timestamped installer
+- [ ] Publish a signed release with its final checksum
+
 ## Proposed next milestones
 
 ### Timing and performance
@@ -72,7 +79,7 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 ### Platform support
 
 - [ ] Touch-focused editing and tests on physical phones and tablets
-- [ ] Windows code signing, additional desktop platforms and broader browser testing
+- [ ] Additional desktop platforms and broader browser testing
 - [ ] Keyboard navigation and screen reader improvements
 
 These are proposals. Priorities can change with musician feedback. The local editor should remain usable without a hosted account.

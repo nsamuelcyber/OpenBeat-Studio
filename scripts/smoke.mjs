@@ -46,6 +46,11 @@ try {
     await page.getAttribute(".pcDownload", "href"),
     "https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe",
   );
+  for (const file of ["SIGNING", "PRIVACY"]) {
+    await page.waitForSelector(
+      `a[href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/${file}.md"]`,
+    );
+  }
   await page.screenshot({ path: "test-results/download.png" });
   await click("close");
   await page.keyboard.press("a");

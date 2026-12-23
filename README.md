@@ -4,6 +4,8 @@ Make a beat, record a take and export a stereo mix on Windows or in your browser
 
 **[Download the Windows installer](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe)** · [Open in browser](https://nsamuelcyber.github.io/OpenBeat-Studio/) · [Follow development](https://github.com/nsamuelcyber/OpenBeat-Studio/commits/main/) · [Roadmap](ROADMAP.md)
 
+[Code signing policy](docs/SIGNING.md) · [Privacy policy](docs/PRIVACY.md)
+
 ## Install on Windows
 
 1. **[Download OpenBeat-Studio-Setup.exe](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe)** for Windows 10 or 11 on a 64-bit Intel or AMD PC.

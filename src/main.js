@@ -748,7 +748,7 @@ async function act(id, el) {
             " · Free and open source</p>" +
             '<a class="pcDownload" href="https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest" target="_blank" rel="noopener">View latest release</a>' +
             "<p>To update, save your project and close the studio. Run <strong>OpenBeat-Studio-Setup.exe</strong> from the latest release. You can reopen your .openbeat project from the project menu.</p>" +
-            '<p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a></p>',
+            '<p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio" target="_blank" rel="noopener">Source code · AGPL-3.0</a> · <a href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/SIGNING.md" target="_blank" rel="noopener">Code signing policy</a> · <a href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></p>',
         );
         break;
       }
@@ -760,7 +760,7 @@ async function act(id, el) {
           "Download Windows installer</a>" +
           '<ol class="pcGuide"><li>Open <strong>Downloads</strong> and run <strong>OpenBeat-Studio-Setup.exe</strong>.</li><li>Follow the setup wizard and choose <strong>Finish</strong>.</li><li>Launch <strong>OpenBeat Studio</strong> from the desktop or Start menu, even offline.</li></ol>' +
           "<p>Choose <strong>Save</strong> here first. Open the resulting .openbeat file in the desktop app to bring your song over.</p>" +
-          '<p>The installer is unsigned. <a target="_blank" rel="noopener" href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/INSTALL.md">Setup and verification</a></p>' +
+          '<p>The current installer is unsigned. <a target="_blank" rel="noopener" href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/INSTALL.md">Setup and verification</a> · <a target="_blank" rel="noopener" href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/SIGNING.md">Code signing policy</a> · <a target="_blank" rel="noopener" href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/PRIVACY.md">Privacy policy</a></p>' +
           '<p><a href="https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html" target="_blank" rel="noopener">Portable browser edition</a></p>',
       );
       break;

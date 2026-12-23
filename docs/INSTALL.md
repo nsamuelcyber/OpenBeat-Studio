@@ -1,5 +1,7 @@
 # Install OpenBeat Studio on Windows
 
+[Code signing policy](SIGNING.md) · [Privacy policy](PRIVACY.md)
+
 **[Download OpenBeat-Studio-Setup.exe](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio-Setup.exe)** · [Latest release and checksums](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest)
 
 Use the installer on a Windows 10 or 11 PC with a 64-bit Intel or AMD processor. It installs the desktop app for your Windows account. The instruments, vocal processing and AI model are included. Once you have the installer, setup and music creation work offline.

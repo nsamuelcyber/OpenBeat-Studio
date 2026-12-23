@@ -48,6 +48,17 @@ npm run test:windows
 
 The first Windows build downloads the pinned Electron runtime and NSIS tools. The installer is written to `desktop/release/OpenBeat-Studio-Setup.exe`. The test extracts the embedded application into a temporary directory under ignored `desktop/staging/`, checks its files against the unpacked build and launches it with simulated microphone input. It does not register the application, create shortcuts or uninstall software on the test PC. Test the complete setup, upgrade and removal flow on a disposable Windows account before broad distribution.
 
+## SignPath for Windows
+
+The [Windows installer workflow](https://github.com/nsamuelcyber/OpenBeat-Studio/actions/workflows/windows-release.yml) only runs manually on `main` in the upstream repository. Leave signing unchecked for an unsigned test build. A successful test does not grant signing access or change the public release.
+
+After Foundation approval, follow the [code signing policy](docs/SIGNING.md) and the [SignPath GitHub instructions](https://docs.signpath.io/trusted-build-systems/github).
+
+1. Enable MFA, connect the upstream repository to SignPath, restrict builds to the reviewed workflow on main and configure a release policy requiring manual approval. Import [the installer configuration](desktop/signpath.xml) for the GitHub artifact ZIP. Keep its required `version` parameter in sync with the installer metadata.
+2. In GitHub Actions settings, add repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG` and `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG`. Store the submitter-only token as the Actions secret `SIGNPATH_API_TOKEN`. Never post it in a commit, issue or build log.
+3. Run the workflow with signing checked. Verify the source revision, version, tests and artifact in SignPath before approving. The workflow waits up to an hour for signing and verifies a valid timestamped SignPath Foundation signature. A failed check blocks the signed artifact.
+4. Download and extract `signed-installer`. At the matching source revision, run `./desktop/verify-installer.ps1 -Directory <extracted-folder>` on Windows. Confirm the SHA-256 matches the workflow log. Test installation, upgrade and removal in a clean Windows environment. Publish that exact installer with its final checksum, signed status, [Code signing policy](docs/SIGNING.md) and [Privacy policy](docs/PRIVACY.md). Update unsigned notices only when the signed download is live.
+
 ## Maintainer releases
 
 The build verifies the SHA-256 of the [SCNet int8 model](https://huggingface.co/audiojs/scnet) in `public/`, bundles the matching ONNX WebAssembly runtime and includes the third-party notices. When updating these assets, review their licenses, checksums and browser tests together.

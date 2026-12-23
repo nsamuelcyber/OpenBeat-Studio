@@ -66,6 +66,11 @@ try {
     await page.locator(".pcDownload").getAttribute("href"),
     "https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest",
   );
+  for (const file of ["SIGNING", "PRIVACY"]) {
+    await page.waitForSelector(
+      `a[href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/${file}.md"]`,
+    );
+  }
   await page.click("[data-do=close]");
   await page.click("[data-do=play]");
   await page.waitForFunction(
