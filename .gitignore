@@ -11,6 +11,7 @@ dist/
 *.flac
 *.m4a
 *.openbeat
+*.sqlite*
 OpenBeat-Studio.html
 test-results/
 .local/
