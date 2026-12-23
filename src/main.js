@@ -1,4 +1,5 @@
 import "./style.css";
+import { mountLanes } from "./automation-view";
 import "./panels.css";
 import { live, livePanel, monitor, pitchText } from "./live";
 import { separator } from "./separate";
@@ -58,7 +59,8 @@ let p = project(),
   msgTimer,
   status = "",
   recorder,
-  installPrompt;
+  installPrompt,
+  updateLanes;
 const current = () => p.tracks.find((t) => t.id === u.t);
 const selected = () => current()?.clips.find((c) => c.id === u.c);
 const audio = () => {
@@ -281,6 +283,16 @@ function draw() {
   a.style.setProperty("--bar", 100 / bars + "%");
   $(".scale").insertAdjacentHTML("beforeend", '<i class="marker"></i>');
   drawDock(u.resetScroll ? undefined : sy);
+  updateLanes = mountLanes({
+    p,
+    u,
+    bars,
+    change,
+    draw,
+    snap,
+    current: current(),
+    locked: !!(recorder || requesting),
+  });
   u.resetScroll = false;
   $("main").scrollTo(x, y);
   if (!p.tracks.length)
@@ -337,6 +349,7 @@ function tick() {
   const step = pos / stepTime(p),
     pct = (100 * step) / ($(".scale").children.length - 1) / 16;
   $(".needle").style.left = pct + "%";
+  updateLanes?.(step);
   $(".marker").style.left =
     "calc(var(--side) + (100% - var(--side)) * " + pct / 100 + ")";
   const pad = (n) => ("0" + Math.floor(n)).slice(-2);
@@ -681,6 +694,12 @@ async function act(id, el) {
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
           btn("live", "Headphones", "Live Tune", "Live Tune") +
           btn("cleanup", "AudioLines", "Vocal Cleanup", "Vocal Cleanup") +
+          btn(
+            "automation",
+            "ChartSpline",
+            "Automation lanes",
+            "Automation lanes",
+          ) +
           btn("separate", "AudioLines", "AI Stems", "AI Stems") +
           btn("midiExport", "Download", "Export MIDI", "Export MIDI (.mid)") +
           btn("autoMix", "SlidersHorizontal", "Auto balance", "Auto balance") +
@@ -744,6 +763,7 @@ async function act(id, el) {
           ["Play / pause", "Space"],
           ["Record / finish", "R"],
           ["Loop", "L"],
+          ["Automation lanes", "A"],
           ["Return to start", "Home"],
           ["Select / split tool", "V / B"],
           ["Duplicate clip", "Ctrl + D"],
@@ -1164,6 +1184,12 @@ async function act(id, el) {
       u.snap = !u.snap;
       draw();
       break;
+    case "automation":
+      u.automation = !u.automation;
+      draw();
+      if (u.automation)
+        notice("Click to add · Drag to move · Right-click to remove", 4000);
+      break;
     case "select":
     case "cut":
       u.tool = id;
@@ -1493,6 +1519,7 @@ window.onkeydown = (e) => {
           " ": "play",
           home: "back",
           r: "record",
+          a: "automation",
           l: "loop",
           delete: "delete",
           backspace: "delete",

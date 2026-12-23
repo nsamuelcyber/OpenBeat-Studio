@@ -1,4 +1,5 @@
 import { validRack } from "./mix.js";
+import { validAutomation } from "./automation.js";
 export const kits = ["Studio 808", "Lo-Fi Kit", "Tight Pop"];
 export const voices = ["Kick", "Snare", "Closed Hat", "Open Hat", "Clap"];
 export const instruments = {
@@ -187,6 +188,7 @@ export function validate(p) {
     if (
       !id(t.id) ||
       !validRack(t.rack) ||
+      !validAutomation(t.automation) ||
       !str(t.type) ||
       !Object.hasOwn(instruments, t.type) ||
       !str(t.name) ||

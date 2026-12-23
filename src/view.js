@@ -1,4 +1,5 @@
 import {
+  ChartSpline,
   AudioLines,
   ChevronDown,
   ChevronUp,
@@ -68,6 +69,7 @@ import {
 } from "./song";
 import { bufferFor } from "./audio";
 const icons = {
+  ChartSpline,
   AudioLines,
   ChevronDown,
   ChevronUp,
@@ -170,6 +172,7 @@ export function shell(p, u) {
  ${btn("select", "MousePointer2", "Select and drag (V)", "", "tool " + (u.tool === "select" ? "on" : ""))}${btn("cut", "Scissors", "Split tool (B)", "", "tool " + (u.tool === "cut" ? "on" : ""))}
  ${sep}${btn("duplicate", "Copy", "Duplicate clip (Ctrl+D)")}${btn("delete", "Trash2", "Delete clip")}
  ${btn("tune", "Waves", "Vocal Tune", "<span>Vocal Tune</span>", "vocal")}
+ ${btn("automation", "ChartSpline", "Automation lanes (A)", "<span>Automation</span>", "auto-toggle " + (u.automation ? "on" : ""), 'aria-pressed="' + !!u.automation + '"')}
  ${btn("separate", "AudioLines", "AI Stems", "<span>AI Stems</span>", "ai-button")}
  ${btn("mastering", "SlidersVertical", "Mastering", "<span>Mastering</span>", "master-tool" + (p.mastering ? " on" : ""))}
  <div class="push"></div>

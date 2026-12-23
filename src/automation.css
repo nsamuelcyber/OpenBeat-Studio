@@ -1,0 +1,124 @@
+.tools .auto-toggle.on,
+.autoRow .laneEnable[aria-pressed="true"],
+.autoRow .erase[aria-pressed="true"] {
+  color: var(--lime);
+  background: #bcf97613;
+}
+.autoRow {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  height: 94px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #36373f;
+}
+.autoRow .labels {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  background: #191a1e;
+  box-shadow: inset 3px 0 var(--color);
+}
+.autoRow .labels > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.autoRow select {
+  min-width: 0;
+  flex: 1;
+  background: #27292f;
+  color: #e6e7ed;
+  border: 1px solid #3a3b43;
+  padding: 4px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.autoRow output {
+  color: var(--color);
+  font-size: 12px;
+  min-width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.autoRow button {
+  height: 25px;
+  font-size: 11px;
+  padding: 0 7px;
+  background: #26282d;
+}
+.autoRow .clearCurve {
+  margin-left: auto;
+}
+.autoGrid {
+  color: var(--color);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+.autoRow.bypass .curve {
+  opacity: 0.38;
+}
+.autoRow.erasing .curve i {
+  cursor: no-drop;
+}
+.curve {
+  position: absolute;
+  inset: 11px 0;
+  background: linear-gradient(#ffffff0b, #ffffff0b) center/100% 1px no-repeat;
+}
+.curve svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.curve i {
+  position: absolute;
+  cursor: grab;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  border: 2px solid #131416;
+  border-radius: 50%;
+}
+.curve i:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.curve i:hover {
+  box-shadow: 0 0 0 3px #ffffff42;
+}
+.automated:disabled {
+  cursor: help;
+  opacity: 0.75;
+}
+@media (max-width: 1220px) {
+  .tools .auto-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .autoRow .labels {
+    padding: 0 6px;
+  }
+  .autoRow select,
+  .autoRow output {
+    font-size: 10px;
+  }
+  .autoRow output {
+    min-width: 45px;
+  }
+  .autoRow button {
+    padding: 0 4px;
+    min-width: 22px;
+  }
+}
+@media (max-width: 500px) {
+  .tools .auto-toggle {
+    display: none;
+  }
+}

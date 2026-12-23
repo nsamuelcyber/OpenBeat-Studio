@@ -1,4 +1,5 @@
 import { rack } from "./mix.js";
+import { parameters, activeLane, scheduleLanes } from "./automation.js";
 import { audible, end, stepTime, clamp, envelope, swung } from "./song.js";
 const rate = 44100,
   tau = 2 * Math.PI;
@@ -148,6 +149,7 @@ export function preview(ctx, t, n, master) {
 }
 function strip(ctx, bus, t, unit) {
   const filter = ctx.createBiquadFilter(),
+    gate = ctx.createGain(),
     gain = ctx.createGain(),
     pan = ctx.createStereoPanner();
   const delay = ctx.createDelay(2),
@@ -158,11 +160,12 @@ function strip(ctx, bus, t, unit) {
     t.drive ? tanh((i / 1024 - 1) * (1 + t.drive * 6)) : i / 1024 - 1,
   );
   const processed = rack(ctx, dist.connect(filter), t.rack);
-  processed.connect(gain).connect(pan).connect(bus);
+  processed.connect(gain).connect(pan).connect(gate).connect(bus);
   processed.connect(delay).connect(wet).connect(gain);
   return {
     input: dist,
-    gain: gain.gain,
+    gate: gate.gain,
+    volume: gain.gain,
     pan: pan.pan,
     filter: filter.frequency,
     echo: wet.gain,
@@ -173,8 +176,9 @@ export function mix(graph, p) {
   for (const t of p.tracks) {
     const row = graph.rows.get(t.id);
     if (!row) continue;
-    row.gain.value = audible(p, t) ? t.volume : 0;
-    for (const k of ["filter", "pan", "echo"]) row[k].value = t[k];
+    row.gate.value = audible(p, t) ? 1 : 0;
+    for (const k of Object.keys(parameters))
+      if (!activeLane(t, k)) row[k].value = t[k];
   }
 }
 export function schedule(ctx, p, from = 0, click = false, loop = false) {
@@ -206,6 +210,8 @@ export function schedule(ctx, p, from = 0, click = false, loop = false) {
   for (const t of p.tracks) graph.rows.set(t.id, strip(ctx, master, t, unit));
   mix(graph, p);
   function add(begin, time) {
+    for (const t of p.tracks)
+      scheduleLanes(graph.rows.get(t.id), t, begin, time, unit, total);
     for (const t of p.tracks)
       for (const c of t.clips) {
         if (c.muted) continue;

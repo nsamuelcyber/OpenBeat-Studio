@@ -41,6 +41,42 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results", { recursive: true });
   await page.screenshot({ path: "test-results/studio.png" });
+  await page.keyboard.press("a");
+  const curve = page.locator(".curve").first();
+  const rect = await curve.boundingBox();
+  const point = async (x, y) =>
+    page.mouse.click(rect.x + x * rect.width, rect.y + y * rect.height);
+  await point(0.125, 0.2);
+  await point(0.25, 0.75);
+  await point(0.375, 0.45);
+  await page.waitForSelector(".curve i[data-point='2']");
+  const dot = page.locator(".curve i").nth(1);
+  await dot.hover();
+  await page.mouse.down();
+  await page.mouse.move(
+    rect.x + 0.3125 * rect.width,
+    rect.y + 0.85 * rect.height,
+    { steps: 6 },
+  );
+  await page.mouse.up();
+  const savedCurve = JSON.parse(await download("save")).tracks[0].automation
+    .volume;
+  assert.deepEqual(
+    savedCurve.points.map((a) => a[0]),
+    [32, 80, 96],
+  );
+  await page.screenshot({ path: "test-results/automation.png" });
+  await dot.click({ button: "right" });
+  assert.equal(await count(".curve i"), 2);
+  await click("undo");
+  await page.locator(".laneEnable").first().click();
+  assert.equal(
+    await page.locator(".laneEnable").first().getAttribute("aria-pressed"),
+    "false",
+  );
+  await page.locator(".clearCurve").first().click();
+  await click("automation");
+  console.log("Verified automation editing, drag, save, undo and bypass");
   await click("play");
   await page.waitForFunction(
     () => document.querySelector("time").textContent !== "00:00.000",
@@ -159,6 +195,24 @@ try {
   await click("project");
   await click("new");
   await click("go-new");
+  assert.equal(await count(".clip"), 0);
+  await click("add");
+  await click("add-drums");
+  await page.click('.step[data-row="0"][data-step="0"]');
+  await click("automation");
+  const lane = await curve.boundingBox();
+  await page.mouse.click(lane.x + 5, lane.y + lane.height + 2);
+  await click("automation");
+  const silent = await download("export");
+  assert.ok(
+    !silent.subarray(44).some((v) => v),
+    "Volume automation silences exported WAV",
+  );
+  await click("undo");
+  const audible = await download("export");
+  assert.ok(audible.subarray(44).some((v) => v));
+  await click("undo");
+  await click("undo");
   assert.equal(await count(".clip"), 0);
   await click("add");
   await click("perform");
