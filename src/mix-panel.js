@@ -1,6 +1,7 @@
 import { flat, presets, presetSettings, filters, match, describe } from "./mix";
 import { panel, field, slider, sliders } from "./panels";
 import { schedule, bufferFor } from "./audio";
+import { clock, duration } from "./timing";
 import { stepTime, clamp, end } from "./song";
 import { icon } from "./view";
 
@@ -90,7 +91,7 @@ export function rackPanel(ctx, p, t, change, position) {
         );
         const offline = new OfflineAudioContext(
           2,
-          Math.ceil(Math.min(30, end(p) * stepTime(p)) * 44100),
+          Math.ceil(Math.min(30, clock(p).seconds(end(p))) * 44100),
           44100,
         );
         schedule(offline, { ...p, mastering: null });
@@ -127,7 +128,7 @@ export function rackPanel(ctx, p, t, change, position) {
     preview = schedule(
       ctx,
       song,
-      position >= end(p) * stepTime(p) ? 0 : position,
+      position >= clock(p).seconds(end(p)) ? 0 : position,
     );
   };
   $("silence").onclick = stop;
@@ -168,7 +169,12 @@ export function autoMix(p, change) {
             gain = 10 ** ((c.gainDb || 0) / 20);
           const start =
             Math.floor(c.offset * stepTime(p) * b.sampleRate) % b.length;
-          const len = Math.min(b.length, c.length * stepTime(p) * b.sampleRate);
+          const len = Math.min(
+            b.length,
+            (t.type === "audio"
+              ? duration(p, c.start, c.length)
+              : c.length * stepTime(p)) * b.sampleRate,
+          );
           for (let ch = 0; ch < b.numberOfChannels; ch++) {
             const data = b.getChannelData(ch);
             for (let i = 0; i < len; i += Math.ceil(len / 32000)) {

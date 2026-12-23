@@ -2,6 +2,7 @@ import Worker from "./separate-worker.js?worker&inline";
 import { panel, field } from "./panels";
 import { icon } from "./view";
 import { wav, bufferFor, render } from "./audio";
+import { barSteps, duration, lengthFor } from "./timing";
 import { stepTime, track, uid } from "./song";
 import { zipSync } from "fflate";
 const labels = {
@@ -208,12 +209,14 @@ export function separator({ ctx, p, t, c, asset, download, add, at }) {
       const b = input.clip
         ? bufferFor(t, c)
         : await ctx.decodeAudioData(
-            await (input.mix ? await render(p, 64) : input.file).arrayBuffer(),
+            await (
+              input.mix ? await render(p, barSteps(p) * 4) : input.file
+            ).arrayBuffer(),
           );
       const rate = b.sampleRate,
         offset = input.clip ? Math.round(c.offset * stepTime(p) * rate) : 0;
       const count = input.clip
-        ? Math.round(c.length * stepTime(p) * rate)
+        ? Math.round(duration(p, c.start, c.length) * rate)
         : b.length;
       if (count < rate * 0.1) throw Error("Select at least 0.1 seconds.");
       const channels = [0, 1].map((i) =>
@@ -291,7 +294,11 @@ export function separator({ ctx, p, t, c, asset, download, add, at }) {
             asset: id,
             start: input.clip ? c.start : input.mix ? 0 : at,
             offset: 0,
-            length: b.duration / stepTime(p),
+            length: lengthFor(
+              p,
+              input.clip ? c.start : input.mix ? 0 : at,
+              b.duration,
+            ),
           },
         ];
         assets[id] = data;

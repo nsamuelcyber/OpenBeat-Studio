@@ -1,0 +1,101 @@
+#tempoChart {
+  color: var(--lime);
+  background:
+    repeating-linear-gradient(90deg, #292b34 0 1px, transparent 1px 12.5%),
+    #16171b;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#tempoChart svg {
+  display: block;
+  width: 100%;
+}
+.tempoEntry {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin: 16px 0;
+}
+#tempoList {
+  max-height: 165px;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+#tempoList div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+#tempoList b,
+.tempoFlag {
+  color: var(--lime);
+}
+button.signature {
+  padding: 0 6px;
+  min-width: 34px;
+  white-space: nowrap;
+}
+.tempoFlag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-left: 2px solid currentColor;
+  padding-left: 3px;
+  font:
+    600 10px/12px Inter,
+    sans-serif;
+  background: #25272c;
+  pointer-events: none;
+  z-index: 1;
+}
+.scale span {
+  position: relative;
+  min-width: 0;
+}
+.scale span:has(.tempoFlag) {
+  padding-top: 2px;
+}
+.takePulse {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 14px;
+}
+#sustain {
+  border-radius: 6px;
+  background: #303139;
+  color: #b6b7be;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+#beatLights {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+}
+#beatLights i {
+  height: 5px;
+  background: #393a42;
+  border-radius: 6px;
+  flex: 1;
+}
+#sustain.lit,
+#beatLights i.lit {
+  background: var(--lime);
+  color: #17191b;
+}
+@media (max-width: 530px) {
+  .tempoEntry {
+    grid-template-columns: 1fr 1fr;
+  }
+  .transport .signature {
+    padding: 0 2px;
+    font-size: 11px;
+    min-width: 26px;
+  }
+}

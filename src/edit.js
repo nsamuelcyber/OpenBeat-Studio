@@ -1,7 +1,8 @@
 import { panel, slider, sliders } from "./panels";
-import { stepTime, crossfade } from "./song";
+import { duration as elapsed } from "./timing";
+import { crossfade } from "./song";
 export function clipPanel(p, t, c, change) {
-  const duration = c.length * stepTime(p);
+  const duration = elapsed(p, c.start, c.length);
   const box = panel(
     "Clip gain & fades",
     c.name + " · " + duration.toFixed(2) + " s",

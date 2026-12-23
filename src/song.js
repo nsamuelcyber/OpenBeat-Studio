@@ -1,3 +1,4 @@
+import { validTiming, barSteps, duration } from "./timing.js";
 import { validRack } from "./mix.js";
 import { validAutomation } from "./automation.js";
 export const kits = ["Studio 808", "Lo-Fi Kit", "Tight Pop"];
@@ -16,7 +17,7 @@ export const stepTime = (p) => 15 / p.bpm;
 export const swung = (t, s) => s + (s % 2 === 1 ? (t.swing ?? 0) / 100 : 0);
 export const end = (p) =>
   Math.max(
-    16,
+    barSteps(p),
     ...p.tracks.flatMap((t) => t.clips.map((c) => c.start + c.length)),
   );
 export const audible = (p, t) =>
@@ -153,12 +154,16 @@ export function project(demo = true) {
     assets: {},
   };
 }
-export function splitClip(t, c, at) {
+export function splitClip(t, c, at, p) {
   if (at <= c.start || at >= c.start + c.length) return;
   const right = {
     ...structuredClone(c),
     start: at,
-    offset: c.offset + at - c.start,
+    offset:
+      c.offset +
+      (p && t.type === "audio"
+        ? duration(p, c.start, at - c.start) / stepTime(p)
+        : at - c.start),
     length: c.start + c.length - at,
     id: uid(),
   };
@@ -176,6 +181,7 @@ export function validate(p) {
     str(x) && /^[a-zA-Z0-9-]+$/.test(x) && !ids.has(x) && ids.add(x);
   if (
     p?.version !== 1 ||
+    !validTiming(p) ||
     !validRack(p.mastering) ||
     !str(p.title) ||
     !between(p.bpm, 40, 240) ||

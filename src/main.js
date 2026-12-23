@@ -1,4 +1,13 @@
 import "./style.css";
+import {
+  barSteps,
+  beatSteps,
+  clock,
+  duration,
+  lengthFor,
+  setTiming,
+} from "./timing";
+import { timingPanel } from "./timing-panel";
 import { mountLanes } from "./automation-view";
 import "./panels.css";
 import { live, livePanel, monitor, pitchText } from "./live";
@@ -80,7 +89,9 @@ const audio = () => {
 const snap = (n) =>
   Math.max(
     0,
-    u.snap ? Math.round(n / u.grid) * u.grid : Math.round(n * 100) / 100,
+    u.snap
+      ? Math.round(n / (u.grid || barSteps(p))) * (u.grid || barSteps(p))
+      : Math.round(n * 100) / 100,
   );
 const db = new Promise((resolve, reject) => {
   const r = indexedDB.open("OpenBeat", 1);
@@ -199,6 +210,7 @@ function history(from, to) {
   if (!from.length) return;
   to.push(snapshot());
   const item = from.pop();
+  pos = clock(item.p).seconds(clock(p).step(pos));
   p = item.p;
   u.t = item.t;
   u.c = item.c;
@@ -289,6 +301,8 @@ function draw() {
   const bars = $(".scale").children.length;
   a.style.width =
     "calc(var(--side) + (100% - var(--side)) * " + (bars * u.zoom) / 16 + ")";
+  a.style.setProperty("--beats", barSteps(p) / beatSteps(p));
+  a.style.setProperty("--beat", (100 * beatSteps(p)) / barSteps(p) + "%");
   a.style.setProperty("--bar", 100 / bars + "%");
   $(".scale").insertAdjacentHTML("beforeend", '<i class="marker"></i>');
   drawDock(u.resetScroll ? undefined : sy);
@@ -333,7 +347,7 @@ function stop(rewind = true) {
 }
 function start() {
   graph?.stop();
-  if (!recorder && pos >= end(p) * stepTime(p)) pos = 0;
+  if (!recorder && pos >= clock(p).seconds(end(p))) pos = 0;
   graph = schedule(audio(), p, pos, u.metro, u.loop && !recorder);
 }
 const meterData = new Float32Array(256);
@@ -355,8 +369,13 @@ function tick() {
       clamp(100 + 35 * Math.log10(rms + 0.0001), 0, 100) + "%",
     );
   }
-  const step = pos / stepTime(p),
-    pct = (100 * step) / ($(".scale").children.length - 1) / 16;
+  const step = clock(p).step(pos),
+    pct = (100 * step) / ($(".scale").children.length - 1) / barSteps(p);
+  const bpm = $("#bpm");
+  const follow = !!p.tempos?.length && !!graph;
+  bpm.readOnly = follow;
+  if (document.activeElement !== bpm || follow)
+    bpm.value = follow ? Math.round(15 / clock(p).unit(step)) : p.bpm;
   $(".needle").style.left = pct + "%";
   updateLanes?.(step);
   $(".marker").style.left =
@@ -392,14 +411,14 @@ function frame() {
 }
 function seek(step) {
   if (recorder) return;
-  pos = clamp(step, 0, end(p)) * stepTime(p);
+  pos = clock(p).seconds(clamp(step, 0, end(p)));
   if (graph) start();
   tick();
 }
 function addTrack(type) {
   change(() => {
     const t = track(type, true);
-    const c = clip(type, snap(pos / stepTime(p)));
+    const c = clip(type, snap(clock(p).step(pos)));
     c.pattern = type === "drums" ? [[], [], [], [], []] : [];
     t.clips.push(c);
     p.tracks.push(t);
@@ -430,16 +449,20 @@ async function importSound(file, at, name = file.name, take) {
     asset: id,
     start: at,
     offset: 0,
-    length: bufferFor(t, { asset: id }).duration / stepTime(p),
+    length: lengthFor(
+      p,
+      at,
+      bufferFor(t, { asset: id }).duration - (take?.delay ?? 0),
+    ),
   };
   if (take) {
     c.offset = take.delay / stepTime(p);
-    c.length = Math.min(c.length - c.offset, take.limit || Infinity);
+    c.length = Math.min(c.length, take.limit || Infinity);
     if (c.length <= 0.001) throw Error("Take too short");
   }
   change(() => {
     p.assets[id] = data;
-    if (take?.target) punchIn(t, c);
+    if (take?.target) punchIn(t, c, p);
     else {
       t.clips.push(c);
       p.tracks.push(t);
@@ -453,7 +476,7 @@ async function importSound(file, at, name = file.name, take) {
 async function importFiles(files) {
   for (const file of files)
     try {
-      await importSound(file, snap(pos / stepTime(p)));
+      await importSound(file, snap(clock(p).step(pos)));
     } catch {
       notice("Cannot decode " + file.name + ". Try a WAV or MP3.");
     }
@@ -479,7 +502,7 @@ async function record() {
       "Select an audio track for punch-in or change recording settings.",
     );
   const target = recording.replace ? current() : undefined;
-  const limit = recording.punch * 16;
+  const limit = recording.punch * barSteps(p);
   requesting = true;
   pendingRecording = new AbortController();
   let stream;
@@ -504,7 +527,13 @@ async function record() {
     }
     stop(false);
     draw();
-    await countIn(ctx, p.bpm, notice, pendingRecording.signal);
+    await countIn(
+      ctx,
+      p,
+      notice,
+      pendingRecording.signal,
+      snap(clock(p).step(pos)),
+    );
     if (pendingRecording.signal.aborted) {
       disconnectMonitor();
       stream.getTracks().forEach((t) => t.stop());
@@ -512,8 +541,8 @@ async function record() {
       draw();
       return;
     }
-    const at = snap(pos / stepTime(p));
-    pos = at * stepTime(p);
+    const at = snap(clock(p).step(pos));
+    pos = clock(p).seconds(at);
     const print = !!activeMonitor && live.print;
     const delay = recording.latency + (print ? 22 : 0);
     recorder = new MediaRecorder(activeMonitor?.stream ?? stream);
@@ -547,21 +576,20 @@ async function record() {
       }
     };
     recorder.start();
-    if (target) {
-      graph = schedule(
-        audio(),
-        { ...p, tracks: p.tracks.filter((t) => t !== target) },
-        pos,
-        u.metro,
-        false,
-      );
-    } else start();
+    graph = schedule(
+      audio(),
+      target ? { ...p, tracks: p.tracks.filter((t) => t !== target) } : p,
+      pos,
+      u.metro,
+      false,
+      Math.max(end(p), at + (limit || barSteps(p))),
+    );
     if (limit)
       punchTimer = setTimeout(
         () => {
           if (recorder?.state === "recording") stop(false);
         },
-        limit * stepTime(p) * 1000 + delay,
+        duration(p, at, limit) * 1000 + delay,
       );
     draw();
     notice(
@@ -613,9 +641,14 @@ function options(t, c) {
       btn("delete", "Trash2", "Delete", "Delete clip"),
   );
 }
-function insertParts(rows, bpm) {
+function applyImportedTiming(p, bpm, meter, tempos) {
+  if (bpm) p.bpm = bpm;
+  if (meter) p.meter = meter;
+  p.tempos = tempos;
+}
+function insertParts(rows, bpm, meter, tempos) {
   change(() => {
-    if (!p.tracks.length && bpm) p.bpm = bpm;
+    if (!p.tracks.length && tempos) applyImportedTiming(p, bpm, meter, tempos);
     p.tracks.push(...rows);
     select(rows[0]);
     u.tab = "editor";
@@ -831,13 +864,23 @@ async function act(id, el) {
         notice(error.message);
       }
       break;
+    case "timing":
+      timingPanel(p, clock(p).step(pos), applyTiming);
+      break;
     case "perform":
       stop(false);
       draw();
-      perform(audio(), p, t, snap(pos / stepTime(p)), insertParts, (swing) =>
-        change(() => {
-          t.swing = swing;
-        }),
+      perform(
+        audio(),
+        p,
+        t,
+        snap(clock(p).step(pos)),
+        insertParts,
+        (swing) =>
+          change(() => {
+            t.swing = swing;
+          }),
+        u.metro,
       );
       break;
     case "loops": {
@@ -845,7 +888,7 @@ async function act(id, el) {
       draw();
       const box = panel(
         "Loop builder",
-        "Create four bars of editable instrument parts at the playhead.",
+        "Create 64 steps of editable instrument parts at the playhead.",
         '<div class="fields three">' +
           field("groove", "Groove", styles) +
           field(
@@ -881,7 +924,7 @@ async function act(id, el) {
           +$("#root").value,
           $("#mode").value,
           parts,
-          snap(pos / stepTime(p)),
+          snap(clock(p).step(pos)),
         );
         insertParts(rows);
         box.close();
@@ -907,7 +950,7 @@ async function act(id, el) {
         c,
         asset,
         download,
-        at: snap(pos / stepTime(p)),
+        at: snap(clock(p).step(pos)),
         add: (rows, assets, source) => {
           change(() => {
             if (source) source.muted = true;
@@ -990,7 +1033,7 @@ async function act(id, el) {
         ctx: audio(),
         buffer: bufferFor(t, c),
         offset: c.offset * stepTime(p),
-        duration: c.length * stepTime(p),
+        duration: duration(p, c.start, c.length),
         title: c.name,
         volume: p.master,
         apply: async (blob) => {
@@ -999,7 +1042,7 @@ async function act(id, el) {
             p.assets[id] = data;
             c.asset = id;
             c.offset = 0;
-            c.length = bufferFor(t, c).duration / stepTime(p);
+            c.length = lengthFor(p, c.start, bufferFor(t, c).duration);
             if (!c.name.endsWith(" · Cleaned"))
               c.name = c.name.slice(0, 240) + " · Cleaned";
           });
@@ -1038,7 +1081,7 @@ async function act(id, el) {
         ctx: audio(),
         buffer: bufferFor(t, c),
         offset: c.offset * stepTime(p),
-        duration: c.length * stepTime(p),
+        duration: duration(p, c.start, c.length),
         title: c.name,
         volume: p.master,
         bpm: p.bpm,
@@ -1093,7 +1136,7 @@ async function act(id, el) {
             p.assets[id] = data;
             c.asset = id;
             c.offset = 0;
-            c.length = bufferFor(t, c).duration / stepTime(p);
+            c.length = lengthFor(p, c.start, bufferFor(t, c).duration);
             if (!c.name.endsWith(" · Tuned"))
               c.name = c.name.slice(0, 240) + " · Tuned";
           });
@@ -1198,7 +1241,7 @@ async function act(id, el) {
       break;
     case "newClip":
       change(() => {
-        let n = clip(t.type, snap(pos / stepTime(p)));
+        let n = clip(t.type, snap(clock(p).step(pos)));
         n.pattern = t.type === "drums" ? [[], [], [], [], []] : [];
         t.clips.push(n);
         select(t, n);
@@ -1239,7 +1282,9 @@ async function act(id, el) {
     case "out":
     case "fit":
       u.zoom = clamp(
-        id === "fit" ? 256 / end(p) : u.zoom + (id === "in" ? 0.25 : -0.25),
+        id === "fit"
+          ? (16 * barSteps(p)) / end(p)
+          : u.zoom + (id === "in" ? 0.25 : -0.25),
         0.5,
         3,
       );
@@ -1254,7 +1299,7 @@ async function act(id, el) {
         });
       break;
     case "split":
-      if (c) split(t, c, snap(pos / stepTime(p)));
+      if (c) split(t, c, snap(clock(p).step(pos)));
       break;
     case "duplicate":
       if (c)
@@ -1270,6 +1315,12 @@ async function act(id, el) {
             )
           )
             copy.start = Math.max(...t.clips.map((k) => k.start + k.length));
+          if (t.type === "audio")
+            copy.length = lengthFor(
+              p,
+              copy.start,
+              duration(p, c.start, c.length),
+            );
           t.clips.push(copy);
           select(t, copy);
         });
@@ -1320,7 +1371,7 @@ async function act(id, el) {
 function split(t, c, at) {
   if (at <= c.start || at >= c.start + c.length)
     return notice("Choose a point inside the clip");
-  change(() => select(t, splitClip(t, c, at)));
+  change(() => select(t, splitClip(t, c, at, p)));
 }
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button"),
@@ -1341,7 +1392,7 @@ function position(e, grid) {
   return (
     ((e.clientX - rect.left) / rect.width) *
     ($(".scale").children.length - 1) *
-    16
+    barSteps(p)
   );
 }
 let dragging,
@@ -1406,17 +1457,25 @@ app.addEventListener("pointermove", (e) => {
   if (Math.abs(e.clientX - d.x) < 3 && !d.moved) return;
   d.moved = true;
   const delta = position(e, grid) - at;
-  const unit = 100 / (16 * ($(".scale").children.length - 1));
+  const unit = 100 / (barSteps(p) * ($(".scale").children.length - 1));
   if (trim) {
     d.length = Math.max(1, snap(c.length + delta));
     if (t.type === "audio")
       d.length = Math.min(
         d.length,
-        bufferFor(t, c).duration / stepTime(p) - c.offset,
+        lengthFor(
+          p,
+          c.start,
+          bufferFor(t, c).duration - c.offset * stepTime(p),
+        ),
       );
     el.style.width = "calc(" + d.length * unit + "% - 3px)";
   } else {
     d.start = snap(c.start + delta);
+    if (t.type === "audio") {
+      d.length = lengthFor(p, d.start, duration(p, c.start, c.length));
+      el.style.width = "calc(" + d.length * unit + "% - 3px)";
+    }
     el.style.left = d.start * unit + "%";
   }
 });
@@ -1490,19 +1549,22 @@ app.addEventListener("change", (e) => {
     u.snap = true;
     draw();
   }
-  if (el.id === "bpm")
-    change(() => {
-      const bpm = clamp(Math.round(+el.value || p.bpm), 40, 240);
-      for (const t of p.tracks)
-        if (t.type === "audio")
-          for (const c of t.clips) {
-            c.offset *= bpm / p.bpm;
-            c.length *= bpm / p.bpm;
-          }
-      pos *= p.bpm / bpm;
-      p.bpm = bpm;
-    });
+  if (el.id === "bpm") {
+    try {
+      applyTiming({ bpm: clamp(Math.round(+el.value || p.bpm), 40, 240) });
+    } catch (error) {
+      notice(error.message);
+      draw();
+    }
+  }
 });
+function applyTiming(timing) {
+  change(() => {
+    const step = clock(p).step(pos);
+    setTiming(p, timing);
+    pos = clock(p).seconds(step);
+  });
+}
 $("#sample").onchange = async (e) => {
   await importFiles([...e.target.files]);
   e.target.value = "";
@@ -1528,11 +1590,11 @@ $("#midiFile").onchange = async (e) => {
   e.target.value = "";
   if (!file) return;
   try {
-    const { rows, bpm } = readMidi(
+    const { rows, bpm, meter, tempos } = readMidi(
       new Uint8Array(await file.arrayBuffer()),
-      snap(pos / stepTime(p)),
+      snap(clock(p).step(pos)),
     );
-    insertParts(rows, bpm);
+    insertParts(rows, bpm, meter, tempos);
     notice(
       "Imported " + rows.length + " MIDI part" + (rows.length === 1 ? "" : "s"),
     );

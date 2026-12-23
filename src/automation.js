@@ -50,17 +50,22 @@ export function valueAt(points, step) {
 }
 // Schedule directly on Web Audio parameters for both realtime and offline renders.
 // Re-anchor each loop and start a seek at the interpolated value.
-export function scheduleLanes(row, t, begin, time, unit, total) {
+export function scheduleLanes(row, t, begin, time, map, total) {
   for (const key of Object.keys(parameters)) {
     const points = activeLane(t, key);
     if (!points) continue;
     const param = row[key];
-    param.setValueAtTime(valueAt(points, begin / unit), time);
-    for (const [at, v] of points) {
-      if (at * unit <= begin) continue;
-      const final = Math.min(at * unit, total);
+    param.setValueAtTime(valueAt(points, map.step(begin)), time);
+    const anchors = new Map(points);
+    for (const [step] of map.points ?? [])
+      if (step > points[0][0] && step < points.at(-1)[0])
+        anchors.set(step, valueAt(points, step));
+    for (const [step, v] of [...anchors].sort((a, b) => a[0] - b[0])) {
+      const at = map.seconds(step);
+      if (at <= begin) continue;
+      const final = Math.min(at, total);
       param.linearRampToValueAtTime(
-        at * unit > total ? valueAt(points, total / unit) : v,
+        at > total ? valueAt(points, map.step(total)) : v,
         time + (final - begin),
       );
       if (final === total) break;

@@ -1,3 +1,4 @@
+import { barSteps } from "./timing.js";
 import { activeLane, parameters, valueAt } from "./automation.js";
 import { icon, esc } from "./view";
 import { clamp } from "./song.js";
@@ -51,7 +52,7 @@ export function mountLanes({
   current,
   locked,
 }) {
-  const steps = bars * 16,
+  const steps = bars * barSteps(p),
     updates = [];
   u.laneKeys ??= new Map();
   const tracks = new Map(p.tracks.map((t) => [t.id, t]));

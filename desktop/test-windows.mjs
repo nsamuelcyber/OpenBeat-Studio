@@ -72,11 +72,19 @@ try {
     );
   }
   await page.click("[data-do=close]");
+  await page.click("[data-do=timing]");
+  await page.selectOption("#meter", "3/4");
+  await page.fill("#tempoBpm", "112");
+  await page.click("#setTempo");
+  await page.click("#applyTiming");
+  assert.equal(await page.locator(".tempoFlag").count(), 1);
   await page.click("[data-do=play]");
   await page.waitForFunction(
     () => !document.querySelector("time").textContent.startsWith("00:00.0"),
   );
   await page.click("[data-do=stop]");
+  await page.click("[data-do=undo]");
+  assert.equal(await page.locator(".tempoFlag").count(), 0);
   await page.click("[data-do=tune]");
   await page.click("[data-do=practice]");
   await page.click("#applyVoice");

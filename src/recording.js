@@ -1,3 +1,4 @@
+import { barSteps, beatSteps, clock, duration } from "./timing.js";
 import { panel, field, slider, sliders } from "./panels";
 export const recording = {
   device: "",
@@ -162,13 +163,14 @@ export function recordingPanel(audio) {
     box.close();
   };
 }
-export async function countIn(ctx, bpm, notify, signal) {
-  const beats = 4 * recording.bars,
-    period = 60 / bpm;
+export async function countIn(ctx, p, notify, signal, at) {
+  const beatsPerBar = barSteps(p) / beatSteps(p),
+    beats = beatsPerBar * recording.bars,
+    period = beatSteps(p) * clock(p).unit(at);
   const start = ctx.currentTime;
   for (let i = 0; i < beats; i++) {
     if (signal.aborted) return;
-    beep(ctx, ctx.currentTime, i % 4 ? 0.09 : 0.14);
+    beep(ctx, ctx.currentTime, i % beatsPerBar ? 0.09 : 0.14);
     notify("Recording in " + (beats - i) + "…");
     await new Promise((resolve) =>
       setTimeout(
@@ -178,7 +180,7 @@ export async function countIn(ctx, bpm, notify, signal) {
     );
   }
 }
-export function punchIn(t, c) {
+export function punchIn(t, c, p) {
   const end = c.start + c.length;
   const retained = [];
   for (const old of t.clips) {
@@ -194,7 +196,11 @@ export function punchIn(t, c) {
         ...old,
         id: crypto.randomUUID(),
         start: end,
-        offset: old.offset + end - old.start,
+        offset:
+          old.offset +
+          (p
+            ? (duration(p, old.start, end - old.start) * p.bpm) / 15
+            : end - old.start),
         length: tail - end,
         fadeIn: 0,
       });

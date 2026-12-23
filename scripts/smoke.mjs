@@ -41,6 +41,44 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results", { recursive: true });
   await page.screenshot({ path: "test-results/studio.png" });
+  await click("timing");
+  await page.selectOption("#meter", "6/8");
+  await page.fill("#initialBpm", "120");
+  for (const [bar, bpm] of [
+    [5, 90],
+    [9, 132],
+    [13, 120],
+  ]) {
+    await page.fill("#tempoBar", String(bar));
+    await page.fill("#tempoBpm", String(bpm));
+    await page.click("#setTempo");
+  }
+  await page.screenshot({ path: "test-results/timing.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "test-results/timing-mobile.png" });
+  await page.click("#applyTiming");
+  await page.screenshot({ path: "test-results/grid-mobile.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await count(".tempoFlag"), 3);
+  const timed = JSON.parse(await download("save"));
+  assert.equal(timed.meter, "6/8");
+  assert.deepEqual(timed.tempos, [
+    [48, 90],
+    [96, 132],
+    [144, 120],
+  ]);
+  const timedMix = await download("export");
+  const seconds =
+    (48 * 15) / 120 + (48 * 15) / 90 + (48 * 15) / 132 + (112 * 15) / 120;
+  assert.ok(Math.abs((timedMix.length - 44) / 176400 - seconds) < 0.0001);
+  await click("play");
+  await page.waitForFunction(
+    () => !document.querySelector("time").textContent.startsWith("00:00.0"),
+  );
+  await click("stop");
+  await click("undo");
+  assert.equal(await count(".tempoFlag"), 0);
+  console.log("Verified meter, tempo steps, WAV duration, playback and undo");
   await click("downloadApp");
   assert.equal(
     await page.getAttribute(".pcDownload", "href"),
@@ -251,6 +289,35 @@ try {
   });
   await page.click("#addTake");
   assert.equal(await count(".lane"), 1);
+  await click("add");
+  await click("perform");
+  await page.selectOption("#instrument", "keys");
+  await page.check("#overdub");
+  await page.click("#connectMidi");
+  await page.click("#armTake");
+  await page.waitForFunction(() =>
+    document.querySelector("#count").textContent.includes("Bar"),
+  );
+  await page.evaluate(() => {
+    window.sendMidi([0xb0, 64, 127]);
+    window.sendMidi([0x90, 64, 91]);
+    window.sendMidi([0x80, 64, 0]);
+    window.sendMidi([0xb0, 7, 88]);
+    window.sendMidi([0xb0, 10, 127]);
+  });
+  await page.waitForTimeout(550);
+  assert.equal(await count("#sustain.lit"), 1);
+  assert.equal(await count("#beatLights .lit"), 1);
+  await page.screenshot({ path: "test-results/overdub.png" });
+  await page.evaluate(() => window.sendMidi([0xb0, 64, 0]));
+  await page.click("#addTake");
+  const dub = JSON.parse(await download("save"));
+  assert.equal(dub.tracks.length, 2);
+  assert.ok(dub.tracks[1].clips[0].pattern[0][2] >= 3);
+  assert.equal(dub.tracks[1].automation.pan.points.at(-1)[1], 1);
+  assert.equal(dub.tracks[1].automation.volume.points.at(-1)[1], 88 / 127);
+  await click("undo");
+  console.log("Verified overdub, sustain pedal and continuous control capture");
   await click("project");
   const part = await download("midiExport");
   assert.equal(part.toString("ascii", 0, 4), "MThd");

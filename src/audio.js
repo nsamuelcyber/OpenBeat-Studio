@@ -1,3 +1,4 @@
+import { clock, barSteps, beatSteps } from "./timing.js";
 import { rack } from "./mix.js";
 import { parameters, activeLane, scheduleLanes } from "./automation.js";
 import { audible, end, stepTime, clamp, envelope, swung } from "./song.js";
@@ -88,7 +89,7 @@ function tone(a, start, n, duration, type, gain = 1) {
       );
   }
 }
-export function bufferFor(t, c, bpm) {
+export function bufferFor(t, c, bpm, localPoints = []) {
   if (t.type === "audio") return samples.get(c.asset);
   const key = JSON.stringify([
     t.type,
@@ -97,12 +98,13 @@ export function bufferFor(t, c, bpm) {
     bpm,
     t.swing,
     c.velocities,
+    localPoints,
   ]);
   if (sounds.has(key)) return sounds.get(key);
-  const unit = 15 / bpm,
+  const { seconds } = clock({ bpm, tempos: localPoints }),
     drums = t.type === "drums";
   const b = new AudioBuffer({
-    length: Math.round(rate * unit * (drums ? 16 : 64)),
+    length: Math.round(rate * seconds(drums ? 16 : 64)),
     sampleRate: rate,
     numberOfChannels: 1,
   });
@@ -113,7 +115,7 @@ export function bufferFor(t, c, bpm) {
         stamp(
           a,
           drum(row, t.kit),
-          Math.round(rate * unit * swung(t, s)),
+          Math.round(rate * seconds(swung(t, s))),
           (c.velocities?.[row + "-" + s] ?? 100) / 100,
         ),
       ),
@@ -123,9 +125,9 @@ export function bufferFor(t, c, bpm) {
       const onset = swung(t, s);
       tone(
         a,
-        Math.round(rate * unit * onset),
+        Math.round(rate * seconds(onset)),
         n,
-        unit * (l + s - onset),
+        seconds(l + s) - seconds(onset),
         t.type,
         v / 100,
       );
@@ -134,7 +136,28 @@ export function bufferFor(t, c, bpm) {
   sounds.set(key, b);
   return b;
 }
-export function preview(ctx, t, n, master) {
+export function preview(ctx, t, n, master, output) {
+  if (output && t.type !== "drums") {
+    const osc = ctx.createOscillator(),
+      amp = ctx.createGain(),
+      now = ctx.currentTime;
+    osc.type = {
+      keys: "sine",
+      pad: "sine",
+      bass: "triangle",
+      lead: "triangle",
+    }[t.type];
+    osc.frequency.value = 440 * 2 ** ((n - 69) / 12);
+    amp.gain.setValueAtTime(0, now);
+    amp.gain.linearRampToValueAtTime(master * t.volume * 0.19, now + 0.01);
+    osc.connect(amp).connect(output);
+    osc.start(now);
+    return () => {
+      const off = Math.max(now + 0.045, ctx.currentTime);
+      amp.gain.setTargetAtTime(0, off, 0.016);
+      osc.stop(off + 0.1);
+    };
+  }
   const data =
     t.type === "drums" ? drum(n, t.kit) : new Float32Array(rate * 0.4);
   if (t.type !== "drums") tone(data, 0, n, 0.4, t.type);
@@ -144,7 +167,7 @@ export function preview(ctx, t, n, master) {
   src.buffer = b;
   const level = ctx.createGain();
   level.gain.value = t.volume * master * 0.7;
-  src.connect(level).connect(ctx.destination);
+  src.connect(level).connect(output ?? ctx.destination);
   src.start();
 }
 function strip(ctx, bus, t, unit) {
@@ -164,6 +187,7 @@ function strip(ctx, bus, t, unit) {
   processed.connect(delay).connect(wet).connect(gain);
   return {
     input: dist,
+    delay: delay.delayTime,
     gate: gate.gain,
     volume: gain.gain,
     pan: pan.pan,
@@ -181,11 +205,19 @@ export function mix(graph, p) {
       if (!activeLane(t, k)) row[k].value = t[k];
   }
 }
-export function schedule(ctx, p, from = 0, click = false, loop = false) {
+export function schedule(
+  ctx,
+  p,
+  from = 0,
+  click = false,
+  loop = false,
+  songEnd = end(p),
+) {
   const when =
     ctx.currentTime + (ctx instanceof OfflineAudioContext ? 0 : 0.035);
-  const unit = stepTime(p),
-    total = end(p) * unit,
+  const map = clock(p),
+    unit = stepTime(p),
+    total = map.seconds(songEnd),
     master = ctx.createGain(),
     meter = ctx.createAnalyser();
   const limiter = ctx.createDynamicsCompressor();
@@ -210,47 +242,98 @@ export function schedule(ctx, p, from = 0, click = false, loop = false) {
   for (const t of p.tracks) graph.rows.set(t.id, strip(ctx, master, t, unit));
   mix(graph, p);
   function add(begin, time) {
-    for (const t of p.tracks)
-      scheduleLanes(graph.rows.get(t.id), t, begin, time, unit, total);
+    const beginStep = map.step(begin);
+    for (const t of p.tracks) {
+      const row = graph.rows.get(t.id);
+      scheduleLanes(row, t, begin, time, map, total);
+      row.delay.setValueAtTime(3 * map.unit(beginStep), time);
+      for (const [s, bpm] of p.tempos ?? [])
+        if (s > beginStep && s < songEnd)
+          row.delay.setValueAtTime(45 / bpm, time + map.seconds(s) - begin);
+    }
     for (const t of p.tracks)
       for (const c of t.clips) {
-        if (c.muted) continue;
-        const start = c.start * unit,
-          skip = Math.max(0, begin - start),
-          length = c.length * unit - skip;
-        if (length <= 0) continue;
-        const src = ctx.createBufferSource();
-        src.buffer = bufferFor(t, c, p.bpm);
-        src.loop = t.type !== "audio";
-        const offset = skip + c.offset * unit;
-        const at = time + Math.max(0, start - begin);
+        const first = Math.max(beginStep, c.start),
+          last = c.start + c.length;
+        if (c.muted || first >= last) continue;
         const amp = ctx.createGain(),
-          full = c.length * unit;
-        amp.gain.setValueAtTime(envelope(c, skip / full), at);
+          at = (s) => time + map.seconds(s) - begin;
+        amp.connect(graph.rows.get(t.id).input);
+        const level = (s) => envelope(c, (s - c.start) / c.length);
+        amp.gain.setValueAtTime(level(first), at(first));
         const fi = c.fadeIn || 0,
           fo = c.fadeOut || 0;
         const breaks = fi + fo > 1 ? [fi / (fi + fo), 1] : [fi, 1 - fo, 1];
-        for (const f of new Set(breaks))
-          if (f * full > skip)
-            amp.gain.linearRampToValueAtTime(
-              envelope(c, f),
-              at + full * f - skip,
+        const anchors = new Set(breaks.map((f) => c.start + f * c.length));
+        for (const [s] of p.tempos ?? [])
+          if (s > first && s < last) anchors.add(s);
+        for (const s of [...anchors].sort((a, b) => a - b))
+          if (s > first) amp.gain.linearRampToValueAtTime(level(s), at(s));
+        function play(buffer, s, e, offset, loop) {
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = loop;
+          src.connect(amp);
+          src.start(
+            at(s),
+            loop ? offset % buffer.duration : offset,
+            map.seconds(e) - map.seconds(s),
+          );
+          graph.sources.push(src);
+          src.onended = () => (src.endedFlag = true);
+        }
+        if (t.type === "audio") {
+          play(
+            bufferFor(t, c),
+            first,
+            last,
+            c.offset * unit + map.seconds(first) - map.seconds(c.start),
+            false,
+          );
+        } else if (!p.tempos?.length) {
+          play(
+            bufferFor(t, c, p.bpm),
+            first,
+            last,
+            (first - c.start + c.offset) * unit,
+            true,
+          );
+        } else {
+          // Render each pattern at its actual event times. A held note can
+          // span a tempo change without restarting or changing pitch.
+          const size = t.type === "drums" ? 16 : 64;
+          const origin = c.start - c.offset;
+          for (
+            let base = origin + Math.floor((first - origin) / size) * size;
+            base < last;
+            base += size
+          ) {
+            const s = Math.max(base, first),
+              e = Math.min(last, base + size);
+            if (e - s < 1e-8) continue;
+            const points = p.tempos
+              .filter(([x]) => x > base && x < base + size)
+              .map(([x, b]) => [x - base, b]);
+            play(
+              bufferFor(t, c, 15 / map.unit(base), points),
+              s,
+              e,
+              map.seconds(s) - map.seconds(base),
+              true,
             );
-        src.connect(amp).connect(graph.rows.get(t.id).input);
-        src.start(
-          time + Math.max(0, start - begin),
-          src.loop ? offset % src.buffer.duration : offset,
-          length,
-        );
-        graph.sources.push(src);
-        src.onended = () => (src.endedFlag = true);
+          }
+        }
       }
     if (click)
-      for (let i = Math.ceil(begin / unit / 4) * 4; i < end(p); i += 4) {
+      for (
+        let i = Math.ceil(beginStep / beatSteps(p)) * beatSteps(p);
+        i < songEnd;
+        i += beatSteps(p)
+      ) {
         const osc = ctx.createOscillator(),
           v = ctx.createGain(),
-          at = time + i * unit - begin;
-        osc.frequency.value = i % 16 === 0 ? 1320 : 880;
+          at = time + map.seconds(i) - begin;
+        osc.frequency.value = i % barSteps(p) === 0 ? 1320 : 880;
         v.gain.setValueAtTime(0.25, at);
         v.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
         osc.connect(v).connect(master);
@@ -308,7 +391,7 @@ export function wav(buffer) {
   return new Blob([a], { type: "audio/wav" });
 }
 export async function render(p, steps = end(p)) {
-  const seconds = steps * stepTime(p);
+  const seconds = clock(p).seconds(steps);
   if (seconds > 1200) throw Error("WAV export supports up to 20 minutes");
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   schedule(ctx, p);

@@ -1,3 +1,4 @@
+import { clock } from "../src/timing.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { project, validate } from "../src/song.js";
@@ -19,8 +20,8 @@ test("automation holds edge values and interpolates from a seek through a loop b
       linearRampToValueAtTime: (v, s) => ops.push(["line", v, s]),
     },
   };
-  scheduleLanes(row, t, 2, 5, 0.25, 4);
-  scheduleLanes(row, t, 0, 7, 0.25, 4);
+  scheduleLanes(row, t, 2, 5, clock({ bpm: 60 }), 4);
+  scheduleLanes(row, t, 0, 7, clock({ bpm: 60 }), 4);
   assert.deepEqual(ops, [
     ["set", 0.5, 5],
     ["line", 1, 6],

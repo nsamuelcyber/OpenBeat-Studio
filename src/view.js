@@ -1,3 +1,4 @@
+import { barSteps, duration } from "./timing";
 import {
   ChartSpline,
   AudioLines,
@@ -163,7 +164,7 @@ export function shell(p, u) {
  </header>
  <section class="transport">
  <div class="tempo"><input type="number" min="40" max="240" aria-label="Tempo" value="${p.bpm}" id="bpm"><span>BPM</span></div>
- ${sep}<strong title="Time signature">4/4</strong>${sep}${btn("metro", "Metro", "Metronome", "", "toggle " + (u.metro ? "on" : ""))}
+ ${sep}${btn("timing", null, "Tempo & time signature", (p.meter ?? "4/4") + (p.tempos?.length ? " •" : ""), "signature " + (p.tempos?.length ? "on" : ""))}${sep}${btn("metro", "Metro", "Metronome", "", "toggle " + (u.metro ? "on" : ""))}
  ${btn("input", "Settings2", "Recording settings", "", "input-settings")}
  ${u.liveActive ? btn("monitorMute", u.monitorMuted ? "VolumeX" : "Headphones", u.monitorMuted ? "Unmute monitoring" : "Mute monitoring", '<span id="livePitch">' + (u.monitorMuted ? "Muted" : "Listening…") + "</span>", "monitoring " + (u.monitorMuted ? "" : "on")) : btn("live", "Headphones", "Live Tune", "<span>Live Tune</span>", "live-open " + (u.live ? "on" : ""))}
  <div class="central">${btn("loop", "Repeat2", "Loop song (L)", "", "toggle " + (u.loop ? "on" : ""))}${btn("back", "SkipBack", "Return to start (Home)")}${btn("stop", "Square", "Stop and rewind")}${btn("play", u.playing ? "Pause" : "Play", u.playing ? "Pause (Space)" : "Play (Space)", "", "play")}${btn("record", null, u.recording ? "Finish recording" : "Record microphone (R)", "<i></i>", "record " + (u.recording ? "active" : ""))}${sep}<time>00:00<span>.000</span></time></div>
@@ -182,7 +183,7 @@ export function shell(p, u) {
  <div class="push"></div>
  ${btn("snap", "Magnet", "Toggle snapping", "", "toggle " + (u.snap ? "on" : ""))}
  <label class="choice"><select id="snap" aria-label="Snap interval">${[
-   [16, "Bar"],
+   [0, "Bar"],
    [4, "1/4"],
    [2, "1/8"],
    [1, "1/16"],
@@ -207,11 +208,24 @@ const controls = (t) =>
   btn("mute", null, "Mute " + t.name, "M", "ms " + (t.mute ? "muted" : "")) +
   btn("solo", null, "Solo " + t.name, "S", "ms " + (t.solo ? "solo" : ""));
 export function timeline(p, u) {
-  const bars = Math.max(16, Math.ceil(end(p) / 16));
+  const bars = Math.max(16, Math.ceil(end(p) / barSteps(p)));
   let barCount = Math.max(bars, Math.ceil(16 / u.zoom));
-  const unit = 100 / barCount / 16;
+  const unit = 100 / barCount / barSteps(p);
+  const flags = new Map();
+  for (const [s, bpm] of p.tempos ?? []) {
+    const index = Math.floor(s / barSteps(p));
+    flags.set(
+      index,
+      (flags.get(index) ?? "") +
+        '<b class="tempoFlag" style="left:' +
+        (100 * (s % barSteps(p))) / barSteps(p) +
+        '%">' +
+        bpm +
+        "</b>",
+    );
+  }
   return (
-    `<div class="ruler"><div class="labels"><span>TRACKS</span><span>${p.tracks.length}</span></div><div class="scale">${Array.from({ length: barCount }, (_, i) => "<span>" + (i + 1) + "</span>").join("")}</div></div>` +
+    `<div class="ruler"><div class="labels"><span>TRACKS</span><span>${p.tracks.length}</span></div><div class="scale">${Array.from({ length: barCount }, (_, i) => "<span>" + (i + 1) + (flags.get(i) ?? "") + "</span>").join("")}</div></div>` +
     p.tracks
       .map(
         (
@@ -262,8 +276,17 @@ export function paint(canvas, p, t, c, audio = false) {
   let peak = 0.01;
   for (let x = 0; x < w; x += 3) {
     let amp = 0;
-    for (let j = 0; j < samplesPerPx * 3; j += Math.max(1, samplesPerPx / 27)) {
-      let k = Math.floor(off + x * samplesPerPx + j);
+    const from =
+      t.type === "audio"
+        ? duration(p, c.start, (x * c.length) / w) * b.sampleRate
+        : x * samplesPerPx;
+    const count =
+      t.type === "audio"
+        ? duration(p, c.start + (x * c.length) / w, (3 * c.length) / w) *
+          b.sampleRate
+        : 3 * samplesPerPx;
+    for (let j = 0; j < count; j += Math.max(1, count / 81)) {
+      let k = Math.floor(off + from + j);
       if (t.type !== "audio") k %= data.length;
       amp = Math.max(amp, Math.abs(data[k] || 0));
     }
@@ -384,7 +407,7 @@ export function dock(p, u, t, c) {
             btn(
               "bar",
               null,
-              "Pattern bar " + (i + 1),
+              "Pattern page " + (i + 1),
               i + 1,
               u.bar === i ? "on" : "",
               'data-bar="' + i + '"',

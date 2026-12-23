@@ -1,3 +1,5 @@
+import { meters } from "./timing.js";
+import { activeLane } from "./automation.js";
 import midiFile from "midi-file";
 import { clip, track, clamp, swung } from "./song.js";
 
@@ -51,11 +53,28 @@ export function partFromEvents(type, events, at = 0, name) {
   t.clips = [...parts.values()].sort((a, b) => a.start - b.start);
   return t;
 }
-export function readMidi(bytes, at) {
+export function controllerValue(cc, value) {
+  if (cc === 7) return ["volume", value / 127];
+  if (cc === 10) return ["pan", (value - 64) / (value < 64 ? 64 : 63)];
+}
+export function applyControllers(t, controls, at) {
+  for (const [step, cc, value] of controls) {
+    const [key, v] = controllerValue(cc, value);
+    const x = Math.round((step + at) * 120) / 120;
+    if (x < 0 || x > 65536) continue;
+    t.automation ??= {};
+    const lane = (t.automation[key] ??= { points: [], bypass: false });
+    if (!lane.points.length && x > at) lane.points.push([at, t[key]]);
+    if (lane.points.at(-1)?.[0] === x) lane.points.pop();
+    lane.points.push([x, v]);
+  }
+}
+export function readMidi(bytes, at = 0) {
   const { header, tracks } = midiFile.parseMidi(bytes);
   if (!header.ticksPerBeat || header.format === 2)
     throw Error("Use a beat-based type 0 or 1 MIDI file.");
-  let bpm;
+  let meter;
+  const changes = new Map();
   const rows = [];
   for (const events of tracks) {
     let tick = 0,
@@ -63,15 +82,28 @@ export function readMidi(bytes, at) {
     const groups = new Map();
     for (const e of events) {
       tick += e.deltaTime;
-      if (e.type === "setTempo" && !bpm)
-        bpm = clamp(Math.round(60000000 / e.microsecondsPerBeat), 40, 240);
+      const step = (tick * 4) / header.ticksPerBeat;
+      if (e.type === "setTempo" && step <= 65536 && e.microsecondsPerBeat > 0)
+        changes.set(
+          Math.round(step),
+          clamp(Math.round(60000000 / e.microsecondsPerBeat), 40, 240),
+        );
+      if (e.type === "timeSignature" && tick === 0) {
+        const signature = e.numerator + "/" + e.denominator;
+        if (meters.includes(signature)) meter = signature;
+      }
       if (e.type === "trackName") name = e.text;
-      if (!["noteOn", "noteOff", "programChange"].includes(e.type)) continue;
+      if (
+        !["noteOn", "noteOff", "programChange", "controller"].includes(e.type)
+      )
+        continue;
       if (!groups.has(e.channel))
         groups.set(e.channel, {
           type: e.channel === 9 ? "drums" : "keys",
           notes: [],
           open: new Map(),
+          controls: [],
+          sustained: new Set(),
         });
       const g = groups.get(e.channel),
         n = e.noteNumber;
@@ -88,8 +120,31 @@ export function readMidi(bytes, at) {
                   : "keys";
         continue;
       }
-      const step = (tick * 4) / header.ticksPerBeat;
+      if (e.type === "controller") {
+        if (controllerValue(e.controllerType, e.value))
+          g.controls.push([step, e.controllerType, e.value]);
+        if (e.controllerType === 64) {
+          g.pedal = e.value >= 64;
+          if (!g.pedal) {
+            for (const note of g.sustained) {
+              g.open.get(note).end = step;
+              g.open.delete(note);
+            }
+            g.sustained.clear();
+          }
+        }
+        continue;
+      }
       if (g.open.has(n)) {
+        if (
+          g.pedal &&
+          g.type !== "drums" &&
+          (e.type === "noteOff" || !e.velocity)
+        ) {
+          g.sustained.add(n);
+          continue;
+        }
+        g.sustained.delete(n);
         g.open.get(n).end = step;
         g.open.delete(n);
       }
@@ -105,21 +160,44 @@ export function readMidi(bytes, at) {
       }
     }
     for (const g of groups.values())
-      if (g.notes.length) rows.push(partFromEvents(g.type, g.notes, at, name));
+      if (g.notes.length) {
+        for (const note of g.open.values())
+          note.end = Math.max(note.end, (tick * 4) / header.ticksPerBeat);
+        const row = partFromEvents(g.type, g.notes, at, name);
+        applyControllers(row, g.controls, at);
+        rows.push(row);
+      }
   }
   if (!rows.length) throw Error("No MIDI notes found.");
-  return { rows, bpm };
+  const bpm = changes.get(0);
+  changes.delete(0);
+  if (changes.size > 1024) throw Error("MIDI tempo map exceeds 1,024 changes.");
+  return { rows, bpm, meter, tempos: [...changes].sort((a, b) => a[0] - b[0]) };
 }
 export function writeMidi(p) {
   const header = { format: 1, ticksPerBeat: 480 };
   const end = { type: "endOfTrack", deltaTime: 0 };
+  const [numerator, denominator] = (p.meter ?? "4/4").split("/").map(Number);
+  let prev = 0;
   const tracks = [
     [
       {
-        type: "setTempo",
-        microsecondsPerBeat: Math.round(60000000 / p.bpm),
+        type: "timeSignature",
+        numerator,
+        denominator,
+        metronome: 96 / denominator,
+        thirtyseconds: 8,
         deltaTime: 0,
       },
+      ...[[0, p.bpm], ...(p.tempos ?? [])].map(([s, bpm]) => {
+        const deltaTime = (s - prev) * 120;
+        prev = s;
+        return {
+          type: "setTempo",
+          microsecondsPerBeat: Math.round(60000000 / bpm),
+          deltaTime,
+        };
+      }),
       end,
     ],
   ];
@@ -164,6 +242,23 @@ export function writeMidi(p) {
       }
     }
     if (!events.length) continue;
+    for (const [key, cc] of [
+      ["volume", 7],
+      ["pan", 10],
+    ]) {
+      for (const [s, v] of activeLane(t, key) ?? []) {
+        const value = Math.round(
+          cc === 7 ? v * 127 : 64 + v * (v < 0 ? 64 : 63),
+        );
+        events.push({
+          at: Math.round(s * 120),
+          type: "controller",
+          channel: ch,
+          controllerType: cc,
+          value,
+        });
+      }
+    }
     events.sort(
       (a, b) =>
         a.at - b.at ||
