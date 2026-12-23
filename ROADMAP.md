@@ -55,6 +55,14 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 - [x] Sustain pedal, keyboard sustain, CC7 volume and CC10 pan automation
 - [x] MIDI file import and export with project timing and controller events
 
+## 0.7.0 — Mixing and mastering
+
+- [x] Automatic vocal EQ suggestions and [room-response cleanup tests](docs/AUDIO-TESTS.md)
+- [x] Compare separated parts against known sources in three licensed instrumental mixes
+- [x] Group automation points, automate EQ and reverb, and capture filter, echo and reverb over MIDI
+- [x] Reorder and bypass track and master effects, load a portable [OpenBeat FX filter plug-in](docs/EFFECTS.md)
+- [x] Analyze full-song integrated loudness, maximum momentary loudness, sample peak and estimated true peak
+
 ## Windows release verification
 
 - [x] Publish the [code signing policy](docs/SIGNING.md) and [privacy policy](docs/PRIVACY.md)
@@ -72,11 +80,10 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 
 ### Mixing and mastering
 
-- [ ] Test cleanup on more real rooms and add automatic vocal EQ
-- [ ] Evaluate separation quality on a wider range of licensed mixes
-- [ ] MIDI automation recording, multi-point editing and more effect targets
-- [ ] Flexible effect chains and plugin support
-- [ ] Loudness and true-peak metering
+- [ ] Test recorded singing in more rooms and evaluate vocal bleed on licensed multitracks
+- [ ] Copy and paste groups of automation points between lanes
+- [ ] Multiple plug-in slots and native desktop plug-in hosting
+- [ ] Live loudness history and optional loudness targets
 
 ### Sharing and collaboration
 

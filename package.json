@@ -1,6 +1,6 @@
 {
   "name": "openbeat-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,8 @@
     "build:windows": "npm run build && npm --prefix desktop run package",
     "test:windows": "npm --prefix desktop test",
     "test": "node --test test/*.test.js",
+    "test:mix": "node scripts/mix-test.mjs",
+    "test:quality": "node scripts/audio-quality.mjs",
     "test:browser": "node scripts/smoke.mjs --portable",
     "test:stems": "node scripts/stem-test.mjs && node scripts/stem-test.mjs --portable",
     "test:live": "node scripts/live-test.mjs && node scripts/live-test.mjs --portable"

@@ -1,4 +1,4 @@
-OPENBEAT STUDIO 0.6.0  |  BANDLAB FEATURE GAPS
+OPENBEAT STUDIO 0.7.0  |  BANDLAB FEATURE GAPS
 Reviewed December 22, 2026
 
 [ ] Missing     [~] Partly available     [S] Needs a hosted service or partner
@@ -56,7 +56,6 @@ Source numbers after each heading point to the links at the end.
 [ ] Perform filter, gater, stutter and tape-stop gestures on loops.
 
 05  VOCALS, STEM SEPARATION AND CREATIVE TOOLS                      [3, 12–16]
-[~] Automatic vocal EQ alongside denoising and reverb reduction. OpenBeat has manual EQ.
 [~] Match the broader range of live vocal characters and genre-specific pitch effects.
 [~] Drag detected pitches on a note grid for detailed manual vocal retuning.
 [ ] Transform the singer’s vocal character with trained voice styles.
@@ -70,15 +69,14 @@ Source numbers after each heading point to the links at the end.
 [~] Preview related sound and pattern variations with a Palette-style workflow.
 
 06  MIXING, EFFECTS, AUTOMATION AND MASTERING                       [4, 12, 16–18, 31]
-[ ] Add, remove, bypass and reorder individual effects in a configurable chain.
-[ ] Save, organize, share and import custom effects presets across projects.
+[~] Allow multiple plug-in slots and repeated stages in a configurable effect chain.
+[~] Save and organize entire chains across projects. OpenBeat can share EQ filters.
 [~] Create and refine effects from free-form descriptions beyond keyword matching.
 [ ] Expand effects with multiband compression, dedicated limiter, rhythmic gate,
     shimmer, vocal reverb variants and one-knob combinations.
-[~] Draw automation for individual rack parameters in addition to volume, pan,
-    filter cutoff and echo.
-[~] Expand live MIDI automation beyond fixed volume (CC7) and pan (CC10) mappings.
-[ ] Select groups of automation points, duplicate, copy and paste or reset them.
+[~] Extend rack automation beyond three EQ bands and reverb to dynamics and gain.
+[~] Map arbitrary MIDI controllers beyond CC7, CC10, CC74, CC91 and CC94.
+[~] Duplicate or copy and paste groups of automation points between tracks.
 [~] Use genre and free-text instructions to guide automatic mixing.
 [~] Match reference dynamics in addition to the existing three-band tone estimate.
 [ ] Master a batch of songs together in a standalone mastering tool.

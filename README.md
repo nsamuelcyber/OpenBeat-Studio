@@ -16,6 +16,18 @@ The installer is unsigned. See the [Windows guide](docs/INSTALL.md) for file ver
 
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
+## Mixing and mastering in 0.7.0
+
+**Find a starting tone for vocals.** Select a vocal clip, open **Effects → EQ & processing** and choose **Auto vocal EQ**. It analyzes up to 30 seconds of the selected audio. Use **Original** and **Preview** to compare, adjust the settings and choose **Apply**. This sets the EQ for the entire track. The recording stays unchanged.
+
+**Reorder effects.** Open **Effect chain** in track processing or **Mastering**. Audio flows from top to bottom. Use the arrows to move a stage or choose **On** to bypass it. Try placing gain before the compressor to change how hard the signal hits it. **Load .obfx** adds one custom filter plug-in per chain. Try the [Telephone example](examples/Telephone.obfx) or [create your own](docs/EFFECTS.md).
+
+![Master chain with compressor bypassed and the Telephone effect loaded](docs/chain.png)
+
+**Check the finished mix.** Open **Mastering → Loudness → Analyze full mix**. Integrated LUFS describes the full song. Max momentary shows the loudest 400 ms. True peak estimates peaks between samples. If the reading exceeds 0 dBTP, reduce Output in Tone and analyze again. Choose **Apply** before exporting the WAV. [Read the test results and limits](docs/AUDIO-TESTS.md).
+
+![Full-mix loudness and peak estimates](docs/loudness.png)
+
 ## Change time signature and tempo
 
 Click **4/4** beside BPM. Choose 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8. The meter applies to the whole project. BPM counts quarter notes. Each step is one sixteenth note.
@@ -38,7 +50,9 @@ Compare **Original**, **Cleaned** and **Removed**. If you hear words in Removed,
 
 ### Automate a mix
 
-Press **A** or choose **Automation** in the toolbar or **Automation lanes** in the project menu. Select volume, pan, filter cutoff or echo below a track. Click or tap to add points, drag to move, and right-click a point to delete it. On touch screens select the minus button, then tap a point to remove it. The magnet controls grid snapping.
+Press **A** or choose **Automation** in the toolbar or **Automation lanes** in the project menu. Select volume, pan, filter cutoff, echo, bass EQ, mid EQ, treble EQ or reverb below a track. Click or tap to add points, drag to move, and right-click a point to delete it. On touch screens select the minus button, then tap a point to remove it. The magnet controls grid snapping.
+
+**Move several points.** Shift-click the points, or choose **Select** and tap each one. Drag a selected point to move the group. The trash button deletes just the selection. With no selection it clears the lane. Bypassing a processor also silences its automation until you turn it back on.
 
 Values change in straight lines between points. The first and last values hold outside the curve. Automation overrides its manual slider until you bypass the lane with **On** or clear it with the trash button. Press **A** again to hide lanes and keep them playing. Points stay at their song positions when clips move. Project saves, playback, individual tracks, WAV stems and the final mix all use the curves.
 
@@ -67,11 +81,11 @@ The model runs locally. Start with a short clip on desktop. Longer music needs m
 
 ### Play and record MIDI
 
-Open **Add track → Perform**. Pick an instrument, octave, velocity and swing. Play the on-screen keys or drum pads, use the labeled computer keys, or choose **Connect MIDI** in a browser with Web MIDI. Hold **Shift** to sustain computer or touch notes, or use a MIDI sustain pedal (CC64). MIDI volume (CC7) and pan (CC10) are captured as editable automation.
+Open **Add track → Perform**. Pick an instrument, octave, velocity and swing. Play the on-screen keys or drum pads, use the labeled computer keys, or choose **Connect MIDI** in a browser with Web MIDI. Hold **Shift** to sustain computer or touch notes, or use a MIDI sustain pedal (CC64). Capture volume (CC7), pan (CC10), filter (CC74), reverb (CC91) and echo (CC94) as editable automation. Filter, reverb and echo become audible when the take is added.
 
 To overdub, position the playhead and enable **Play arrangement during capture**. Enable the metronome in the transport first if you want a click. Press **Capture** to play the backing once from the snapped position. The beat lights follow the meter. Play your part, press **Stop**, then **Add take**. The take appears on a new track. Choose **Clear** to retry. With backing disabled, capture starts on your first note.
 
-Use **Add track → Import MIDI** for beat-based type 0 or 1 files. An empty project adopts the supported starting meter and tempo map. Existing songs keep their timing. Notes and tempo changes snap to sixteenths. **Project title → Export MIDI** includes the meter, tempo changes, instrument parts, repeats, velocity, swing, sustained durations and active volume/pan points. Muted clips, audio recordings and effects are excluded.
+Use **Add track → Import MIDI** for beat-based type 0 or 1 files. An empty project adopts the supported starting meter and tempo map. Existing songs keep their timing. Notes and tempo changes snap to sixteenths. **Project title → Export MIDI** includes the meter, tempo changes, instrument parts, repeats, velocity, swing, sustained durations and active points for those five controllers. Muted clips, audio recordings and rendered effects are excluded.
 
 ![Perform panel with keyboard and take capture](docs/perform.png)
 
@@ -116,7 +130,7 @@ Each edition keeps the latest autosave and up to six recovery snapshots in local
 
 ## Current scope
 
-Version 0.6.0 is a single-user release. Tempo changes are instant. Drum patterns repeat every 16 steps and piano patterns every 64 steps, regardless of meter. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.7.0 is a single-user release. Tempo changes are instant. Drum patterns repeat every 16 steps and piano patterns every 64 steps, regardless of meter. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
 Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome and the Windows desktop app are the primary test targets. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 

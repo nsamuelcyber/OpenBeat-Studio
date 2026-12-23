@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — Mixing and mastering
+
+- Analyze full-song loudness and peaks locally before WAV export.
+- Reorder or bypass EQ, compression, reverb and gain on tracks and the master. Save EQ as a portable filter plug-in or load a custom `.obfx` file.
+- Select a vocal clip for an automatic track EQ suggestion and preview it before applying.
+- Select several automation points to move or delete together. Automate bass, midrange, treble and reverb. Perform now captures CC74, CC91 and CC94 alongside volume and pan.
+- Added repeatable audio quality checks with measured room responses, licensed instrumental mixes and FFmpeg meter comparisons.
+
+Back up projects before updating. Older versions may reject the new automation targets or ignore effect order, bypass and custom filters.
+
 ## 0.6.0 — Timing and performance
 
 - Choose the time signature next to BPM. Place tempo changes by bar and sixteenth step, then preview the timing curve before applying. Playback, automation, seeks, metronome, count-in, punch duration and WAV renders follow the map.

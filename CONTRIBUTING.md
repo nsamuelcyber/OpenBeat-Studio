@@ -35,6 +35,8 @@ Time in the song model is measured in sixteenth notes. Use the clock in `src/tim
 
 Do not commit private recordings, credentials, local settings or assets without redistribution rights. Contributions should be compatible with the project license.
 
+For signal processing changes, run `npm run test:mix` after building. It compares WAV output with enabled and bypassed effects in the offline portable app. The optional [audio quality checks](docs/AUDIO-TESTS.md) use FFmpeg and test fixtures stored outside version control.
+
 ## Windows installer
 
 Build on a 64-bit Windows PC with Node.js 24. Keep the version in both package manifests and lockfiles in sync. The web editor does not require the desktop dependencies.
