@@ -16,6 +16,16 @@ The installer is unsigned. See the [Windows guide](docs/INSTALL.md) for file ver
 
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
+## Change time signature and tempo
+
+Click **4/4** beside BPM. Choose 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8. The meter applies to the whole project. BPM counts quarter notes. Each step is one sixteenth note.
+
+For example, choose **6/8** and set the starting tempo to **120**. Enter bar **5**, step **1**, and **90** BPM. Select **Set tempo**, then **Apply timing**. Playback slows at bar 5. Click a listed change to edit its BPM, then select **Set tempo** again. **Remove** deletes one point and **Clear changes** restores a single tempo.
+
+The ruler, bar snapping, metronome, count-in and timed recording follow the meter. Tempo changes keep recorded audio at its original speed. Save a backup before opening a song in a version older than 0.6.0, which ignores its timing map.
+
+![Tempo changes in a 6/8 project](docs/timing.png)
+
 ## Vocal Cleanup and automation
 
 ### Reduce background noise and room reverb
@@ -57,9 +67,11 @@ The model runs locally. Start with a short clip on desktop. Longer music needs m
 
 ### Play and record MIDI
 
-Open **Add track → Perform**. Choose an instrument, set the octave, velocity and swing, or use **Connect MIDI** in a browser with Web MIDI. Select **Capture**, then play the on-screen keyboard, drum pads, labeled computer keys or controller. **Add take** places a new editable part at the playhead. Capture starts at the first note. The panel previews short sounds and records held note lengths. It pauses arrangement playback.
+Open **Add track → Perform**. Pick an instrument, octave, velocity and swing. Play the on-screen keys or drum pads, use the labeled computer keys, or choose **Connect MIDI** in a browser with Web MIDI. Hold **Shift** to sustain computer or touch notes, or use a MIDI sustain pedal (CC64). MIDI volume (CC7) and pan (CC10) are captured as editable automation.
 
-Use **Add track → Import MIDI** for beat-based type 0 or 1 files. An empty project adopts the first tempo. Existing projects keep their tempo. Notes snap to sixteenths and map to the built-in instruments and five drum voices. **Project title → Export MIDI** includes instrument patterns with repetitions, velocity and swing. Track mute and solo affect playback. Muted clips, audio recordings and effects are excluded from the MIDI file.
+To overdub, position the playhead and enable **Play arrangement during capture**. Enable the metronome in the transport first if you want a click. Press **Capture** to play the backing once from the snapped position. The beat lights follow the meter. Play your part, press **Stop**, then **Add take**. The take appears on a new track. Choose **Clear** to retry. With backing disabled, capture starts on your first note.
+
+Use **Add track → Import MIDI** for beat-based type 0 or 1 files. An empty project adopts the supported starting meter and tempo map. Existing songs keep their timing. Notes and tempo changes snap to sixteenths. **Project title → Export MIDI** includes the meter, tempo changes, instrument parts, repeats, velocity, swing, sustained durations and active volume/pan points. Muted clips, audio recordings and effects are excluded.
 
 ![Perform panel with keyboard and take capture](docs/perform.png)
 
@@ -104,7 +116,7 @@ Each edition keeps the latest autosave and up to six recovery snapshots in local
 
 ## Current scope
 
-Version 0.5.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.6.0 is a single-user release. Tempo changes are instant. Drum patterns repeat every 16 steps and piano patterns every 64 steps, regardless of meter. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
 Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome and the Windows desktop app are the primary test targets. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 

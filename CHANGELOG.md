@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — Timing and performance
+
+- Choose the time signature next to BPM. Place tempo changes by bar and sixteenth step, then preview the timing curve before applying. Playback, automation, seeks, metronome, count-in, punch duration and WAV renders follow the map.
+- Use **Add track → Perform → Play arrangement during capture** to record another part from the playhead. The backing plays once. Add the take as a separate track or clear it and try again.
+- Hold Shift for keyboard sustain or use a MIDI pedal. Capture CC7 and CC10 as editable volume and pan automation.
+- Exchange project tempo events, the initial time signature and volume/pan points with MIDI files. Sustained notes export with their held durations.
+
+Existing songs default to 4/4 and a single tempo. Save a backup before editing. Earlier versions ignore the new timing fields.
+
 ## 0.5.0 — Windows installer
 
 - Download **OpenBeat-Studio-Setup.exe** for Windows x64. Install the studio for your account and launch it from the Start menu or desktop.

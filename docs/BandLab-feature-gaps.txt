@@ -1,4 +1,4 @@
-OPENBEAT STUDIO 0.4.0  |  BANDLAB FEATURE GAPS
+OPENBEAT STUDIO 0.6.0  |  BANDLAB FEATURE GAPS
 Reviewed December 22, 2026
 
 [ ] Missing     [~] Partly available     [S] Needs a hosted service or partner
@@ -12,7 +12,7 @@ Source numbers after each heading point to the links at the end.
 [ ] Record multiple armed inputs at once, with channel routing per track.
 [ ] Loop a passage, stack takes, audition alternatives and comp the best sections.
 [ ] Set a playback or recording cycle with movable start and end handles.
-[~] Add tap tempo, time signatures beyond 4/4, click sounds, volume and subdivisions.
+[~] Add tap tempo, changing meters within a song, click sounds, volume and subdivisions.
 [~] Set a project key and transpose existing MIDI and audio together.
 [~] Automatically set live pitch correction from a recorded region's detected key.
 [ ] Keep lyrics and notes visible while recording and share them with collaborators.
@@ -32,9 +32,8 @@ Source numbers after each heading point to the links at the end.
 [~] Expand editor shortcuts for moving notes, track actions and temporary snap override.
 
 03  MIDI AND VIRTUAL INSTRUMENTS                                   [1–4, 7]
-[ ] Record MIDI while listening to the arrangement in the main studio.
+[~] Add repeated loop takes to the single-pass MIDI overdub in Perform.
 [ ] Map hardware faders, knobs and buttons to studio controls.
-[ ] Sustain pedal and computer keyboard sustain for live instrument performance.
 [ ] Smart Chords with an XY control and a configurable arpeggiator.
 [~] Expand the instrument library across orchestral, guitar, piano, synth and world sounds.
 [ ] Per-instrument controls for attack, release, brightness and glide.
@@ -78,7 +77,7 @@ Source numbers after each heading point to the links at the end.
     shimmer, vocal reverb variants and one-knob combinations.
 [~] Draw automation for individual rack parameters in addition to volume, pan,
     filter cutoff and echo.
-[ ] Arm and record automation live using mapped MIDI controllers.
+[~] Expand live MIDI automation beyond fixed volume (CC7) and pan (CC10) mappings.
 [ ] Select groups of automation points, duplicate, copy and paste or reset them.
 [~] Use genre and free-text instructions to guide automatic mixing.
 [~] Match reference dynamics in addition to the existing three-band tone estimate.

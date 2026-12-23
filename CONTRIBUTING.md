@@ -24,7 +24,7 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | `desktop/test-windows.mjs` | Extract the installer and exercise the packaged editor with fake inputs and an isolated profile |
 | `test/` and `scripts/smoke.mjs` | Unit and browser checks |
 
-Time in the song model is measured in sixteenth notes. The audio engine converts steps to seconds at the project BPM. Instrument clips hold a repeating pattern. Audio clips reference data embedded in the project.
+Time in the song model is measured in sixteenth notes. Use the clock in `src/timing.js` to convert steps and seconds across the tempo map. Replace the tempo array on edit. Audio source offsets use the starting BPM so split clips retain their source positions. Instrument clips hold a repeating pattern. Audio clips reference data embedded in the project.
 
 ## Pull requests
 

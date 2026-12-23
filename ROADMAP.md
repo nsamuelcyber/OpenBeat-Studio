@@ -47,6 +47,14 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 - [x] Standalone app window, local projects and Windows uninstall entry
 - [x] [Installation instructions](docs/INSTALL.md), manual updates and portable fallback
 
+## 0.6.0 — Timing and performance
+
+- [x] Eight project meters and stepped tempo changes with a visual tempo map
+- [x] Meter-aware ruler, snap, count-in, punch length, metronome and time-based export
+- [x] Play the arrangement during MIDI capture and add the take as an editable layer
+- [x] Sustain pedal, keyboard sustain, CC7 volume and CC10 pan automation
+- [x] MIDI file import and export with project timing and controller events
+
 ## Windows release verification
 
 - [x] Publish the [code signing policy](docs/SIGNING.md) and [privacy policy](docs/PRIVACY.md)
@@ -58,8 +66,8 @@ See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the b
 
 ### Timing and performance
 
-- [ ] Additional time signatures and tempo automation
-- [ ] Overdub MIDI against the arrangement, sustain pedal and continuous controllers
+- [ ] Smooth tempo ramps, meter changes within a song and variable pattern lengths
+- [ ] Custom MIDI controller mapping, pitch wheel and loop overdubbing
 - [ ] Physical-device latency and monitoring tests
 
 ### Mixing and mastering
