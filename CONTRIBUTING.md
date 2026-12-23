@@ -8,6 +8,8 @@ Please open an issue for bugs or feature ideas. For an audio bug, include the br
 | --- | --- |
 | `src/song.js` | Song data, demo patterns, validation and clip operations |
 | `src/audio.js` | Synthesis, scheduling, effects, mixing and WAV encoding |
+| `src/cleanup.js`, `src/cleanup-worker.js` and `src/cleanup-panel.js` | Spectral noise estimation, late reflection reduction and clip preview |
+| `src/automation.js` and `src/automation-view.js` | Track curves, validation, Web Audio scheduling and point editing |
 | `src/live.js` and `src/live-dsp.js` | Headphone monitoring, recording routing and the pitch correction AudioWorklet |
 | `src/separate.js` and `src/separate-worker.js` | Stem preview and import, local SCNet inference and progress |
 | `src/performance.js` and `src/midi.js` | Keyboard, pads, Web MIDI, quantization and file conversion |

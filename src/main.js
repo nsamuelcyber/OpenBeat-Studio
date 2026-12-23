@@ -691,6 +691,7 @@ async function act(id, el) {
           btn("new", "FilePlus2", "New", "New project") +
           btn("open", "FolderOpen", "Open", "Open project file") +
           btn("save", "Save", "Save", "Save project file") +
+          btn("downloadApp", "FileDown", "Download app", "Download app to PC") +
           btn("history", "RotateCcw", "Recovery history", "Recovery history") +
           btn("live", "Headphones", "Live Tune", "Live Tune") +
           btn("cleanup", "AudioLines", "Vocal Cleanup", "Vocal Cleanup") +
@@ -722,6 +723,18 @@ async function act(id, el) {
           (installPrompt
             ? btn("install", "Download", "Install", "Install OpenBeat Studio")
             : ""),
+      );
+      break;
+    case "downloadApp":
+      modal(
+        "Download OpenBeat Studio",
+        "<p>Free offline app for PC · About 37 MB</p>" +
+          '<a class="pcDownload" href="https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html" target="_blank" rel="noopener">' +
+          icon("Download") +
+          "Download for PC</a>" +
+          '<ol class="pcGuide"><li>Save <strong>OpenBeat-Studio.html</strong> from GitHub.</li><li>Open <strong>Downloads</strong> in File Explorer. Move the file to a folder you want to keep.</li><li>Double-click the file to launch it in your browser. Chrome or Edge is recommended. No installer is needed.</li></ol>' +
+          "<p>Use <strong>Save</strong> to keep a separate .openbeat project before changing versions. Open it from the project menu in the new copy.</p>" +
+          '<p><a target="_blank" rel="noopener" href="https://github.com/nsamuelcyber/OpenBeat-Studio/blob/main/docs/INSTALL.md">Windows shortcuts and troubleshooting</a></p>',
       );
       break;
     case "install":

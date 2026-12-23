@@ -32,6 +32,15 @@ See the [feature comparison](docs/FEATURES.md) for current limits and open work.
 - [x] Live pitch correction with headphone monitoring, original or tuned recording
 - [x] Offline AI separation into two or four stems with WAV downloads and editable tracks
 
+## 0.4.0 — Vocal Cleanup and track automation
+
+- [x] Spectral noise reduction with automatic and room-tone profiles
+- [x] Adjustable suppression of late reverb, with original, cleaned and removed previews
+- [x] Editable automation lanes for volume, pan, filter cutoff and echo, including WAV exports
+- [x] Direct PC download and [Windows setup guide](docs/INSTALL.md)
+
+See the [BandLab feature gap checklist](docs/BandLab-feature-gaps.txt) for the broader comparison.
+
 ## Proposed next milestones
 
 ### Timing and performance
@@ -42,9 +51,10 @@ See the [feature comparison](docs/FEATURES.md) for current limits and open work.
 
 ### Mixing and mastering
 
-- [ ] Improved noise and reverb removal
+- [ ] Test cleanup on more real rooms and add automatic vocal EQ
 - [ ] Evaluate separation quality on a wider range of licensed mixes
-- [ ] Automation lanes, flexible effect chains and plugin support
+- [ ] MIDI automation recording, multi-point editing and more effect targets
+- [ ] Flexible effect chains and plugin support
 - [ ] Loudness and true-peak metering
 
 ### Sharing and collaboration

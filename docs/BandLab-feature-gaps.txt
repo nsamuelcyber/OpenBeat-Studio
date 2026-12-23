@@ -1,0 +1,191 @@
+OPENBEAT STUDIO 0.4.0  |  BANDLAB FEATURE GAPS
+Reviewed December 22, 2026
+
+[ ] Missing     [~] Partly available     [S] Needs a hosted service or partner
+
+This checklist compares OpenBeat with public BandLab guides for web, iOS,
+Android and paid plans. Availability varies by plan, device and rollout.
+It covers documented workflows, not every preset, account setting or beta.
+Source numbers after each heading point to the links at the end.
+
+01  RECORDING AND SONG SETUP                                      [1–5, 15]
+[ ] Record multiple armed inputs at once, with channel routing per track.
+[ ] Loop a passage, stack takes, audition alternatives and comp the best sections.
+[ ] Set a playback or recording cycle with movable start and end handles.
+[~] Add tap tempo, time signatures beyond 4/4, click sounds, volume and subdivisions.
+[~] Set a project key and transpose existing MIDI and audio together.
+[~] Automatically set live pitch correction from a recorded region's detected key.
+[ ] Keep lyrics and notes visible while recording and share them with collaborators.
+[ ] Offer a dedicated instrument tuner and guided vocal warm-ups with feedback.
+[ ] Record through dedicated guitar and bass amp models and preset rigs.
+[~] Monitor through a full effects rack. Live Tune currently monitors pitch correction.
+
+02  ARRANGING AND AUDIO EDITING                                     [2, 4–6]
+[ ] Select multiple regions and edit them together across tracks.
+[ ] Copy, cut and paste regions at a new position, including drag-to-copy.
+[ ] Merge regions, reverse audio and normalize the selected region.
+[~] Loop a recorded audio region by dragging its edge. Instrument patterns already repeat.
+[~] Stretch from timeline handles and offer playback-rate changes with pitch linked.
+[~] Shift whole audio regions in semitones independently of vocal detection.
+[ ] Practice at a different pitch or speed in a dedicated AudioStretch player.
+[ ] Freeze or unfreeze a track to save processing power.
+[~] Expand editor shortcuts for moving notes, track actions and temporary snap override.
+
+03  MIDI AND VIRTUAL INSTRUMENTS                                   [1–4, 7]
+[ ] Record MIDI while listening to the arrangement in the main studio.
+[ ] Map hardware faders, knobs and buttons to studio controls.
+[ ] Sustain pedal and computer keyboard sustain for live instrument performance.
+[ ] Smart Chords with an XY control and a configurable arpeggiator.
+[~] Expand the instrument library across orchestral, guitar, piano, synth and world sounds.
+[ ] Per-instrument controls for attack, release, brightness and glide.
+[ ] Select, drag, resize, duplicate and transpose individual or grouped MIDI notes.
+[~] Edit recorded velocities directly on the piano roll and drum grid.
+[~] Quantize selected notes after recording, with grid and strength options.
+[ ] Humanize MIDI timing and dynamics or apply legato to a selection.
+[~] Export an individual instrument track as MIDI from the track menu.
+
+04  SAMPLING, DRUMS AND LOOPS                                      [3, 8–11]
+[ ] Record or import personal samples onto pads and save reusable sampler kits.
+[ ] Slice audio automatically across pads or edit individual sample start and end.
+[ ] Tune pads by semitones or cents, set play modes and group pads to cut each other off.
+[ ] Browse, filter, preview and save sample packs, one-shots and loops in the studio.
+[S] Browse licensed beats, claim tracks and keep a library of licensed assets.
+[~] Pick each drum sound independently and expand the kit and pad library.
+[ ] Store drum patterns in A–H slots with copy, paste and live switching.
+[~] Program two- or four-bar drum patterns without separate one-bar clips.
+[ ] Launch loops as a live performance with synced pads and record the arrangement.
+[ ] Perform filter, gater, stutter and tape-stop gestures on loops.
+
+05  VOCALS, STEM SEPARATION AND CREATIVE TOOLS                      [3, 12–16]
+[~] Automatic vocal EQ alongside denoising and reverb reduction. OpenBeat has manual EQ.
+[~] Match the broader range of live vocal characters and genre-specific pitch effects.
+[~] Drag detected pitches on a note grid for detailed manual vocal retuning.
+[ ] Transform the singer’s vocal character with trained voice styles.
+[~] Generate several independently editable harmony tracks with different voices.
+[~] Split guitar, piano and strings separately. OpenBeat groups these under Other.
+[~] Mix, solo, loop, transpose and change tempo inside the stem preview.
+[ ] Keep a history of previous separations for reopening and comparison.
+[~] Export stems directly as MIDI and convert more than a single melody.
+[ ] Generate and revise song ideas with SongStarter, including its newer generation tools.
+[~] AI-assisted layering, extension and recomposition based on existing MIDI parts.
+[~] Preview related sound and pattern variations with a Palette-style workflow.
+
+06  MIXING, EFFECTS, AUTOMATION AND MASTERING                       [4, 12, 16–18, 31]
+[ ] Add, remove, bypass and reorder individual effects in a configurable chain.
+[ ] Save, organize, share and import custom effects presets across projects.
+[~] Create and refine effects from free-form descriptions beyond keyword matching.
+[ ] Expand effects with multiband compression, dedicated limiter, rhythmic gate,
+    shimmer, vocal reverb variants and one-knob combinations.
+[~] Draw automation for individual rack parameters in addition to volume, pan,
+    filter cutoff and echo.
+[ ] Arm and record automation live using mapped MIDI controllers.
+[ ] Select groups of automation points, duplicate, copy and paste or reset them.
+[~] Use genre and free-text instructions to guide automatic mixing.
+[~] Match reference dynamics in addition to the existing three-band tone estimate.
+[ ] Master a batch of songs together in a standalone mastering tool.
+
+07  PROJECTS, COLLABORATION AND EXPORT                             [2, 19–22]
+[S] Sync a cloud library across devices with per-song revisions and restore points.
+[S] Invite collaborators, share project links, chat and work on shared revisions.
+[S] Set up bands, assign roles and manage shared projects and membership.
+[S] Let listeners fork a song with permission and show the original project.
+[S] Publish or unlist revisions, manage visibility and recover deleted projects.
+[ ] Attach cover artwork, descriptions and explicit-content labels to songs.
+[~] Offer compressed M4A mixdowns and video export alongside WAV.
+[~] Import audio from video files through a documented video import workflow.
+[ ] Native phone and tablet apps, mobile shortcuts and additional interface languages.
+[ ] Android audio safe mode and mobile-specific recording diagnostics.
+
+08  COMMUNITY AND VIDEO                                            [20–27, 33]
+[S] Artist and band profiles, multiple photos, followers and privacy controls.
+[S] Music feeds, posts, likes, comments, reposts, discovery and charts.
+[S] Curated song collections and shared listening lists.
+[S] Direct and group chat, shared media, invitations and notifications.
+[S] Publish albums and customize public album pages.
+[S] Create shareable artist or release pages linking to music on other platforms.
+[S] Customize the page theme and link and track visits and engagement.
+[ ] Capture Video Mix performances and share clips to social video platforms.
+[S] Generate short AI videos and lyric videos from music.
+[S] Community reporting, blocking, age protections, copyright reports and appeals.
+[S] Account sign-in, password recovery, notification settings and device sync.
+
+09  ARTIST SERVICES AND OTHER PRODUCTS                             [12, 16, 23, 27–30, 32]
+[S] Submit releases to streaming services, manage metadata and artist profiles.
+[S] Track release status, earnings and payouts and manage release changes.
+[S] View distribution analytics for released music across streaming platforms.
+[S] Pitch tracks for licensing placements through artist licensing services.
+[S] Submit to opportunities, competitions and music industry listings.
+[S] Promote songs with targeted Boost campaigns and review campaign results.
+[S] Artist verification badges and membership support benefits.
+[S] Fan email campaigns and list export. BandLab announced retirement of
+    Fan Reach for January 8, 2027. Treat this as a legacy feature.
+[S] Access to separately distributed Cakewalk desktop products is a bundle benefit.
+
+SOURCES  |  BANDLAB HELP CENTER, PRODUCT GUIDES AND ANNOUNCEMENTS
+
+[1] Recording, comping, instruments and practice
+https://help.bandlab.com/hc/en-us/sections/57478175129881-Recording
+[2] Studio basics, guitar, bass and lyrics
+https://blog.bandlab.com/studio-faq/
+[3] Creator tools
+https://help.bandlab.com/hc/en-us/sections/57478465843097-Creator-Tools
+[4] Studio shortcuts
+https://help.bandlab.com/hc/en-us/articles/360021363353-Studio-Keyboard-Shortcuts
+[5] Editing, time stretching, project key and cycles
+https://help.bandlab.com/hc/en-us/sections/57478572966937-Editing
+[6] Track freezing
+https://help.bandlab.com/hc/en-us/articles/360013212434-Stuttering-and-Performance-Issues
+[7] Virtual instruments
+https://help.bandlab.com/hc/en-us/articles/46380376077593-Using-BandLab-Virtual-Instruments
+[8] Sampler
+https://help.bandlab.com/hc/en-us/articles/4403006058009-Using-the-Sampler
+[9] Drum machine
+https://help.bandlab.com/hc/en-us/articles/115002959894-Using-the-Drum-Machine
+[10] Looper
+https://help.bandlab.com/hc/en-us/articles/115004496573-Using-the-Looper
+[11] Sounds Hub
+https://help.bandlab.com/hc/en-us/articles/54914358810009-Sounds-Hub
+[12] Free, Pro and Max features
+https://blog.bandlab.com/bandlab-membership/
+[13] Voice Cleaner
+https://help.bandlab.com/hc/en-us/articles/37657276691097-Remove-Noise-with-Voice-Cleaner
+[14] Splitter controls
+https://help.bandlab.com/hc/en-us/articles/16560236938777-Using-BandLab-Splitter
+[15] AI tools and additional stem types
+https://blog.bandlab.com/bandlab-ai-tools-best-ai-music-generator/
+[16] Membership
+https://help.bandlab.com/hc/en-us/articles/20758981227033-BandLab-Membership-FAQ
+[17] Effects
+https://help.bandlab.com/hc/en-us/sections/57478830968473-Effects
+[18] Automation
+https://help.bandlab.com/hc/en-us/articles/360021039314-Using-Automation
+[19] Formats
+https://help.bandlab.com/hc/en-us/articles/360036010533-Supported-Import-and-Export-File-Formats
+[20] Creation, mastering and project management
+https://help.bandlab.com/hc/en-us/categories/360001466574-The-Mix-Editor-
+[21] Bands
+https://help.bandlab.com/hc/en-us/sections/48008052588185-Bands-Collaborations
+[22] Accounts, apps and settings
+https://help.bandlab.com/hc/en-us/categories/360001465494-Using-BandLab
+[23] Social, video, charts and albums
+https://help.bandlab.com/hc/en-us/categories/48007352882201
+[24] Chat
+https://blog.bandlab.com/bandlab-chat-feature-updates/
+[25] BandLab Pages
+https://blog.bandlab.com/introducing-bandlab-pages/
+[26] Safety and moderation
+https://help.bandlab.com/hc/en-us/categories/360001479733-Policies-Safety
+[27] AI video, lyric videos, sounds and beats
+https://help.bandlab.com/hc/en-us/articles/55199825610777-Tokens-Credits-and-Claims
+[28] Artist services
+https://help.bandlab.com/hc/en-us/categories/4409897571481-Accounts-Payments
+[29] Fan Reach retirement
+https://help.bandlab.com/hc/en-us/articles/64726154345753-Changes-to-Fan-Reach
+[30] Contests
+https://blog.bandlab.com/your-guide-to-entering-a-bandlab-contest/
+[31] Reference mastering
+https://help.bandlab.com/hc/en-us/articles/60815174563737-Reference-Mastering
+[32] Distribution analytics
+https://help.bandlab.com/hc/en-us/articles/47368038754841-Distribution-Analytics
+[33] Collections
+https://blog.bandlab.com/five-collections-on-bandlab-youve-got-to-listen-to/

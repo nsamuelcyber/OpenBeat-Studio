@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — Vocal Cleanup and track automation
+
+- Reduce steady background noise and room tails independently. Estimate a noise profile automatically or learn from the first half second. Compare the original, cleaned audio and removed signal before applying.
+- Draw and bypass volume, pan, filter and echo automation. The curves follow playback, seeks, loops and WAV exports.
+- Use **Get app** to download the offline file. Read the [Windows setup guide](docs/INSTALL.md) and [BandLab feature checklist](docs/BandLab-feature-gaps.txt).
+
+Older projects open with manual controls. Save a backup first. Older releases ignore automation.
+
 ## 0.3.0 — Live Tune, AI Stems and performance
 
 - Hear pitch correction during mic setup, count-in and recording. Keep the original take by default or save the tuned voice.

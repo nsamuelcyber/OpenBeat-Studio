@@ -1,17 +1,18 @@
 # OpenBeat Studio feature comparison
 
-Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.3.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
+Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.4.0. This guide groups the public Pro and Max feature descriptions by what a musician wants to do. The sources sometimes differ on rollout dates, stem counts and preset counts. The comparison covers the described capabilities, including announced tools, without assuming each one is available on every plan or device.
 
 ## Tools you can use today
 
-| Workflow and published reference | OpenBeat Studio 0.3.0 | Current limits |
+| Workflow and published reference | OpenBeat Studio 0.4.0 | Current limits |
 | --- | --- | --- |
 | [Automatic tuning and custom scales](https://help.bandlab.com/hc/en-us/articles/29099155628953-AutoPitch-FAQ) | Live Tune monitors your voice and can save original or corrected takes. Choose key, scale, amount and speed. For recorded clips, Vocal Tune also offers custom notes and key estimation. | Best with one clear pitched source. Monitoring latency depends on device and browser. Key estimates need at least three distinct notes. |
 | [Source separation](https://www.bandlab.com/membership) | AI Stems uses local SCNet inference to split files, selected clips or the opening four bars of a mix. Preview the parts and add tracks or download a ZIP. | Vocals and instrumental, or vocals, drums, bass and other. Piano and guitar share the other stem. Long files need substantial memory and results may include bleed. |
 | [Instruments and beats](https://blog.bandlab.com/bandlab-membership/) | Perform plays keys and pads with a controller, touch or computer keys. Record velocity, apply swing and import or export MIDI. Loop builder offers eight editable grooves. | Fixed 4/4 and project tempo. Sixteenth-note capture. Five drum voices and four pitched instruments. No MIDI overdub, pedal or pitch wheel recording. |
 | [Manual pitch correction](https://help.bandlab.com/hc/en-us/articles/56402732548633-Fine-tune-your-recording-with-Retune) | Click a detected note and shift its target by up to 200 cents either way. Compare Original and Preview. | Detection can miss short notes or split a vibrato. No freehand pitch drawing. Save a copy before applying edits. |
 | [Harmonizer and voice effects](https://blog.bandlab.com/bandlab-membership/) | Layer a fixed interval, transpose voiced frames or choose a voice preset. | One added voice. Shifts can alter timbre. No trained voice models, gender conversion or cloned voices. |
-| [Voice cleanup](https://www.bandlab.com/membership) | Enable cleanup in Vocal Tune to filter rumble and attenuate quiet gaps. Use track EQ to shape tone. | Noise during singing, room reflections and reverb may remain. |
+| [Voice cleanup](https://help.bandlab.com/hc/en-us/articles/37657276691097-Remove-Noise-with-Voice-Cleaner) | Vocal Cleanup estimates a noise spectrum and reduces late room reflections. Adjust the two amounts separately, learn room tone and audition the removed sound. | Offline clip editing. Strong reflections and irregular noise may remain. No automatic vocal EQ. |
+| [Automation](https://help.bandlab.com/hc/en-us/articles/360021039314-Using-Automation) | Press A to draw per-track volume, pan, filter and echo curves. Enable or bypass each curve independently. Playback and WAV exports follow the points. | Linear interpolation. No hardware automation recording, grouped point selection or rack parameter mapping. |
 | [Audio-to-MIDI](https://help.bandlab.com/hc/en-us/articles/37575596722329-Converting-Audio-to-MIDI) | Download a single melody as a standard MIDI file or add a quantized piano track. | Monophonic. The piano roll rounds to sixteenths. Harmonies and chords are excluded from transcription. |
 | [AutoMix](https://help.bandlab.com/hc/en-us/articles/41532351252889-AutoMix) | Mixer → Auto balance uses measured signal energy, instrument type and four mix priorities to set volume and pan. | It treats audio tracks as vocal candidates. No free-text mix direction. |
 | [Visual EQ, FX presets and chains](https://help.bandlab.com/hc/en-us/articles/115002945473-Adding-Effects) | Effects → EQ & processing includes a response curve, two shelves, a parametric mid band, compressor, stereo reverb and output gain. Adjust intensity or combine keywords like “bright vocal hall”. Filter, echo and drive remain in the dock. | Keyword matching is rule-based. Fixed routing. No arbitrary 20-slot chain, multiband compression or shimmer. |
@@ -23,9 +24,11 @@ Reviewed on December 22, 2026. Updated for OpenBeat Studio 0.3.0. This guide gro
 
 ## Work still open
 
+See the [plain-text feature checklist](BandLab-feature-gaps.txt) for the comparison across studio tools, mobile features and hosted services.
+
 - **Instruments and sounds.** The [plan comparison](https://blog.bandlab.com/bandlab-membership/) covers advanced instruments, beats, samples and desktop DAW entitlements. OpenBeat ships original synthesis and patterns. A larger original library, sampler, guitar amp modeling, external plug-ins and additional instrument controls remain open.
 - **Artist and platform services.** [BandLab’s membership FAQ](https://help.bandlab.com/hc/en-us/articles/20758981227033-BandLab-Membership-FAQ) and [plan guide](https://blog.bandlab.com/bandlab-membership/) describe distribution, opportunity submissions, profile verification, multiple photos, promotion credits, support, subscription benefits and bundled desktop products. These depend on service operators, rights agreements or a hosted community. OpenBeat runs without ads, accounts or usage credits. It offers no distribution contracts, paid promotion, platform verification or access to third-party accounts.
-- **More recording and mixing work.** Robust denoising, flexible effect order, automation and physical-device timing tests are still on the [roadmap](../ROADMAP.md).
+- **More recording and mixing work.** Automatic vocal EQ, flexible effect order, recording automation from MIDI and physical-device timing tests are still on the [roadmap](../ROADMAP.md).
 
 ## Test the built-in practice melody
 

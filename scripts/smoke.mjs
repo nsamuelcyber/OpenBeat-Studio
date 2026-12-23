@@ -41,6 +41,13 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results", { recursive: true });
   await page.screenshot({ path: "test-results/studio.png" });
+  await click("downloadApp");
+  assert.equal(
+    await page.getAttribute(".pcDownload", "href"),
+    "https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html",
+  );
+  await page.screenshot({ path: "test-results/download.png" });
+  await click("close");
   await page.keyboard.press("a");
   const curve = page.locator(".curve").first();
   const rect = await curve.boundingBox();
@@ -353,6 +360,12 @@ try {
   await mobile.screenshot({ path: "test-results/mobile.png" });
   await mobile.tap("[data-do=play]");
   await mobile.tap("[data-do=stop]");
+  await mobile.tap("[data-do=project]");
+  await mobile.tap("dialog [data-do=automation]");
+  await mobile.tap(".autoGrid >> nth=0");
+  assert.equal(await mobile.locator(".curve i").count(), 1);
+  await mobile.tap("[data-do=project]");
+  await mobile.tap("dialog [data-do=automation]");
   await mobile.tap("[data-do=add]");
   await mobile.tap("[data-do=perform]");
   await mobile.selectOption("#instrument", "drums");

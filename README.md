@@ -4,9 +4,35 @@ Make a beat, record a take and export a stereo mix in your browser. OpenBeat Stu
 
 **[Launch the studio](https://nsamuelcyber.github.io/OpenBeat-Studio/)** · [Download the standalone app](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html) · [Follow development](https://github.com/nsamuelcyber/OpenBeat-Studio/commits/main/) · [Roadmap](ROADMAP.md)
 
+## Download directly to your PC
+
+1. **[Download OpenBeat-Studio.html](https://github.com/nsamuelcyber/OpenBeat-Studio/releases/latest/download/OpenBeat-Studio.html)** (about 37 MB). On the release page, choose the HTML file under **Assets**.
+2. Open **Downloads** in File Explorer. Move the file to a folder you want to keep.
+3. Double-click it to run offline in Chrome or Edge. No installer is needed. Use **Save** to keep your songs as separate `.openbeat` files.
+
+See the [Windows guide](docs/INSTALL.md) for desktop shortcuts, updates and troubleshooting.
+
 ![OpenBeat Studio with the five-track Midnight Drive demo and the drum machine open](docs/studio.png)
 
-## New in 0.3.0
+## New in 0.4.0
+
+### Reduce background noise and room reverb
+
+Select a recorded or imported clip and choose **Vocal Cleanup** in the audio editor or the project menu. Adjust noise and reverb reduction separately. The default profile estimates noise across the clip. If the first half second contains only room sound, try **Learn first 0.5 s**. Adjust **Room decay** to suit the room.
+
+Compare **Original**, **Cleaned** and **Removed**. If you hear words in Removed, ease back on the sliders. **Apply to clip** replaces the selected audio with the cleaned version. Undo restores the original during this session. Save a project backup before applying. Processing runs locally on recorded audio. It can reduce hiss and late reflections, but loud interruptions and strong echoes can remain.
+
+![Vocal Cleanup controls and waveform](docs/cleanup.png)
+
+### Automate a mix
+
+Press **A** or choose **Automation** in the toolbar or **Automation lanes** in the project menu. Select volume, pan, filter cutoff or echo below a track. Click or tap to add points, drag to move, and right-click a point to delete it. On touch screens select the minus button, then tap a point to remove it. The magnet controls grid snapping.
+
+Values change in straight lines between points. The first and last values hold outside the curve. Automation overrides its manual slider until you bypass the lane with **On** or clear it with the trash button. Press **A** again to hide lanes and keep them playing. Points stay at their song positions when clips move. Project saves, playback, individual tracks, WAV stems and the final mix all use the curves.
+
+![Automation under each track with an editable drum volume envelope](docs/automation.png)
+
+## Live Tune, AI Stems and MIDI
 
 ### Hear your tuned voice while recording
 
@@ -76,7 +102,7 @@ The app keeps the latest autosave and up to six recovery snapshots in browser st
 
 ## Current scope
 
-Version 0.3.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
+Version 0.4.0 is a single-user release. The drum sequencer repeats one bar and the piano roll repeats four bars in 4/4. Tempo changes retain the speed of recorded audio. Use the Stretch only preset for manual duration changes. WAV export supports up to 20 minutes and depends on available memory. Project WAV stem export includes each track with at least one unmuted clip, even if the track is muted, with track effects and without the mastering preset. Use individual track exports for large projects.
 
 Vocal Tune processes recorded clips and works best with one clear voice. Rough notes, vibrato and large shifts may produce artifacts. Desktop Chrome is the primary tested browser. Tests use a simulated microphone and an emulated phone viewport. Check calibration on your own setup. Save an editable backup before upgrading. Earlier app versions ignore new effects.
 

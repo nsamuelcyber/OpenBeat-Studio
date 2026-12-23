@@ -153,6 +153,7 @@ export function shell(p, u) {
  ${sep}${btn("project", null, "Project menu", "<b>" + esc(p.title) + "</b>" + icon("ChevronDown", 14), "project")}
  <span id="status"></span>
  <div class="push"></div>
+ ${btn("downloadApp", "FileDown", "Download OpenBeat Studio to your PC", "Get app", "get-app")}
  ${btn("undo", "Undo2", "Undo (Ctrl+Z)", "", "", u.undo ? "" : "disabled")}${btn("redo", "Redo2", "Redo (Ctrl+Shift+Z)", "", "", u.redo ? "" : "disabled")}
  ${sep}${btn("help", "Keyboard", "Keyboard shortcuts")}${btn("save", "Save", "Save project file (Ctrl+S)", "<span>Save</span>", "save")}
  ${btn("export", "Download", "Export mix as WAV", "Export", "primary")}
