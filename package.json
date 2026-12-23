@@ -1,12 +1,14 @@
 {
   "name": "openbeat-studio",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "start": "vite",
     "build": "vite build --base=./ && node scripts/package.mjs",
+    "build:windows": "npm run build && npm --prefix desktop run package",
+    "test:windows": "npm --prefix desktop test",
     "test": "node --test test/*.test.js",
     "test:browser": "node scripts/smoke.mjs --portable",
     "test:stems": "node scripts/stem-test.mjs && node scripts/stem-test.mjs --portable",

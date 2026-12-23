@@ -1,0 +1,20 @@
+{
+  "name": "openbeat-studio",
+  "version": "0.5.0",
+  "productName": "OpenBeat Studio",
+  "description": "Record, arrange and mix music offline",
+  "author": "OpenBeat Studio contributors",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "package": "node package.mjs",
+    "test": "node test-windows.mjs"
+  },
+  "devDependencies": {
+    "7zip-bin": "5.2.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "pngjs": "7.0.0"
+  }
+}
